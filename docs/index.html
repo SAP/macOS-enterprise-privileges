@@ -797,6 +797,30 @@
     </div>
     <div class="section-body">
 
+      <div class="row" data-key="ExcludeUser">
+        <div class="row-include"><input type="checkbox" id="ExcludeUser_include" onchange="onIncludeChange('ExcludeUser')"></div>
+        <div class="row-label">
+          <strong data-i18n="label.ExcludeUser">Exclude User <span class="badge">Privileges 2.8+</span></strong>
+          <span data-i18n="desc.ExcludeUser">Excludes the specified list of users from using the application. When used with a client management system that supports variables in configuration profiles, variables such as <code>$USERNAME</code> can be used here. This setting takes precedence over all other access control settings.</span>
+
+          <div id="ExcludeUser_container" class="array-field" data-validate="username">
+            <button class="btn btn-secondary btn-add" onclick="addArrayItem('ExcludeUser_container', 'privileges_user')" data-i18n="btn.addUser">+ Add User</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" data-key="ExcludeGroup">
+        <div class="row-include"><input type="checkbox" id="ExcludeGroup_include" onchange="onIncludeChange('ExcludeGroup')"></div>
+        <div class="row-label">
+          <strong data-i18n="label.ExcludeGroup">Exclude Group <span class="badge">Privileges 2.8+</span></strong>
+          <span data-i18n="desc.ExcludeGroup">Excludes the specified list of groups from using the application. This setting takes precedence over <code>LimitToUser</code> and <code>LimitToGroup</code>.</span>
+
+          <div id="ExcludeGroup_container" class="array-field" data-validate="groupname">
+            <button class="btn btn-secondary btn-add" onclick="addArrayItem('ExcludeGroup_container', 'privileges_group')" data-i18n="btn.addGroup">+ Add Group</button>
+          </div>
+        </div>
+      </div>
+
       <div class="row" data-key="LimitToUser">
         <div class="row-include"><input type="checkbox" id="LimitToUser_include" onchange="onIncludeChange('LimitToUser')"></div>
         <div class="row-label">
@@ -2473,6 +2497,14 @@ function buildPayloadDict() {
         const arr = getArraySimple('LimitToGroup_container');
         if (arr.length) keys += xmlKey('LimitToGroup', xmlArray(arr));
       }
+      if (isIncluded('ExcludeUser')) {
+        const arr = getArraySimple('ExcludeUser_container');
+        if (arr.length) keys += xmlKey('ExcludeUser', xmlArray(arr));
+      }
+      if (isIncluded('ExcludeGroup')) {
+        const arr = getArraySimple('ExcludeGroup_container');
+        if (arr.length) keys += xmlKey('ExcludeGroup', xmlArray(arr));
+      }
       if (isIncluded('RequiredProcessPaths')) {
         const arr = getArraySimple('RequiredProcessPaths_container');
         if (arr.length) keys += xmlKey('RequiredProcessPaths', xmlArray(arr));
@@ -2787,6 +2819,8 @@ const VALIDATOR_SCHEMA = {
                                           requires: ['RequireAuthentication','RequireBiometricAuthentication'] },
   LimitToUser:                          { type: 'array' },
   LimitToGroup:                         { type: 'array' },
+  ExcludeUser:                          { type: 'array' },
+  ExcludeGroup:                         { type: 'array' },
   RequiredProcessPaths:                 { type: 'array' },
   RevokePrivilegesAtLogin:              { type: 'bool' },
   RevokeAtLoginExcludedUsers:           { type: 'array',   requires: ['RevokePrivilegesAtLogin'] },
@@ -2826,7 +2860,7 @@ const ENFORCE_CONFLICT_KEYS = [
   'AllowPrivilegeRenewal','RenewalFollowsAuthSetting','RenewalNotificationInterval','RenewalCustomAction',
   'AutoRenewalProcessPaths','RequireAuthentication','RequireBiometricAuthentication',
   'EnableSmartCardSupport','AllowCLIBiometricAuthentication','BiometricsFallbackType',
-  'LimitToUser','LimitToGroup','RequiredProcessPaths',
+  'LimitToUser','LimitToGroup','ExcludeUser','ExcludeGroup','RequiredProcessPaths',
   'RevokePrivilegesAtLogin','RevokeAtLoginExcludedUsers',
   'RevokePrivilegesAfterSystemTimeChange','RevokeAfterTimeChangeExcludedUsers',
   'RevokePrivilegesOnScreenLock','RevokeOnScreenLockExcludedUsers','AutomaticRevocationExcludedUsers',
@@ -3363,6 +3397,8 @@ function closeValidator() {
   _lastValidatedSettings = null;
   _lastFindings = null;
   if (!settings) return;
+  const hasKnownKeys = Object.keys(settings).some(k => VALIDATOR_SCHEMA[k]);
+  if (!hasKnownKeys) return;
   const hasErrors = findings && findings.errors && findings.errors.length > 0;
   let msg = t('import.confirm.body') || "Importing this profile will overwrite your current configuration. You can't undo this action.";
   if (hasErrors) msg = (t('import.confirm.errors') || 'Only valid settings will be imported, and fields with errors will be skipped.') + ' ' + msg;
@@ -3419,7 +3455,7 @@ function importSettings(s) {
 
   // Simple string-array keys
   const ARRAY_KEYS = [
-    'AutoRenewalProcessPaths','LimitToUser','LimitToGroup','RequiredProcessPaths',
+    'AutoRenewalProcessPaths','LimitToUser','LimitToGroup','ExcludeUser','ExcludeGroup','RequiredProcessPaths',
     'RevokeAtLoginExcludedUsers','RevokeAfterTimeChangeExcludedUsers',
     'RevokeOnScreenLockExcludedUsers','AutomaticRevocationExcludedUsers',
   ];
