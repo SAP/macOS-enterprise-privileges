@@ -30,6 +30,8 @@
 #import "MTRemoteLoggingManager.h"
 #import "MTChecksum.h"
 #import "MTProcessDetails.h"
+#import "MTAdminBudget.h"
+#import "MTPreferenceDebounce.h"
 #import <os/log.h>
 
 @interface AppDelegate ()
@@ -39,7 +41,7 @@
 @property (nonatomic, strong, readwrite) NSTimer *expirationTimer;
 @property (nonatomic, strong, readwrite) NSTimer *statusItemTimer;
 @property (nonatomic, strong, readwrite) NSTimer *animationTimer;
-@property (nonatomic, strong, readwrite) NSTimer *fixTimeoutObserverTimer;
+@property (nonatomic, strong, readwrite) NSTimer *processCheckTimer;
 @property (nonatomic, strong, readwrite) NSDate *timerExpirationDate;
 @property (nonatomic, strong, readwrite) NSUserDefaults *userDefaults;
 @property (nonatomic, strong, readwrite) NSUserDefaults *appGroupDefaults;
@@ -50,12 +52,16 @@
 @property (nonatomic, strong, readwrite) MTStatusItemMenu *statusMenu;
 @property (nonatomic, strong, readwrite) MTRemoteLoggingManager *logManager;
 @property (nonatomic, strong, readwrite) NSString *userName;
+@property (nonatomic, strong, readwrite) MTPreferenceDebounce *preferenceDebounce;
 @property (atomic, strong, readwrite) NSXPCListener *listener;
 @property (retain) id adminGroupObserver;
 @property (retain) id lockScreenObserver;
 @property (assign) BOOL observingStatusItem;
 @property (assign) BOOL adminRightsExpected;
 @property (assign) BOOL ignoreAdminGroupChanges;
+@property (nonatomic, assign) BOOL budgetRevocationInProgress;
+@property (nonatomic, assign) BOOL processRevocationInProgress;
+@property (nonatomic, assign) BOOL lastRequiredProcessRunningState;
 @end
 
 @interface ExtendedNSXPCConnection : NSXPCConnection
@@ -100,6 +106,9 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                                       ]
         ];
         
+        // make sure we reset the user's admin budget if needed
+        [self resetBudget];
+        
         BOOL removeSavedTimer = YES;
         _adminRightsExpected = [self userHasAdminPrivileges];
         
@@ -114,7 +123,9 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             if ([_privilegesApp revokePrivilegesAtLogin] &&
                 [[NSDate date] timeIntervalSinceDate:[MTSystemInfo sessionStartDate]] < kMTRevokeAtLoginThreshold) {
                 
-                [self revokeAdminRightsWithCompletionHandler:^(BOOL success) {
+                [self revokeAdminRightsWithReason:@"revoked at login"
+                                completionHandler:^(BOOL success) {
+                    
                     if (success) { self->_adminRightsExpected = NO; }
                 }];
                 
@@ -135,7 +146,9 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                         
                     } else {
                         
-                        [self revokeAdminRightsWithCompletionHandler:^(BOOL success) {
+                        [self revokeAdminRightsWithReason:@"privileges expired"
+                                        completionHandler:^(BOOL success) {
+                            
                             if (success) { self->_adminRightsExpected = NO; }
                         }];
                     }
@@ -143,8 +156,91 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             }
         }
         
+        // monitor required processes (if configured)
+        [self startProcessCheckTimer];
+        
         // remove invalid (expired) timers
         if (removeSavedTimer) { [_userDefaults removeObjectForKey:kMTDefaultsAgentTimerExpirationKey]; }
+        
+        // capture the owner weakly to avoid a retain cycle
+        __weak AppDelegate *weakSelf = self;
+        
+        // initialize our preference debouncer
+        _preferenceDebounce = [[MTPreferenceDebounce alloc] initWithInterval:5.0
+                                                                       block:^(NSSet<NSString*> *keys) {
+            
+            AppDelegate *strongSelf = weakSelf;
+            if (!strongSelf) { return; }
+            
+            BOOL fixedPrivilegesChanged = (
+                                           [keys containsObject:kMTDefaultsEnforcePrivilegesKey] ||
+                                           [keys containsObject:kMTDefaultsLimitToUserKey] ||
+                                           [keys containsObject:kMTDefaultsLimitToGroupKey]
+            );
+            
+            BOOL expirationChanged = (
+                                      [keys containsObject:kMTDefaultsExpirationIntervalKey] ||
+                                      [keys containsObject:kMTDefaultsExpirationIntervalMaxKey]
+            );
+            
+            if ([keys containsObject:kMTDefaultsRemoteLoggingKey]) {
+                         
+                [strongSelf initializeLogManager];
+            }
+            
+            if ([keys containsObject:kMTDefaultsEnableSystemExtensionKey]) {
+                
+                [strongSelf handleSystemExtensionConfigChange];
+            }
+                     
+           if (fixedPrivilegesChanged) {
+               
+               [strongSelf enforceFixedPrivileges];
+            }
+            
+            if ([keys containsObject:kMTDefaultsRequiredProcessPathsKey]) {
+                
+                [strongSelf startProcessCheckTimer];
+            }
+            
+            if ([keys containsObject:kMTDefaultsAdminBudgetKey] || expirationChanged) {
+                         
+                [strongSelf enforceBudget];
+            }
+            
+            if (expirationChanged) {
+                         
+                NSInteger expirationInterval = [strongSelf->_privilegesApp expirationInterval];
+                
+                 // invalidate or (re)schedule our timer if needed
+                if (expirationInterval == 0) {
+                    
+                    [strongSelf invalidateExpirationTimer];
+                     
+                } else if (!fixedPrivilegesChanged &&
+                           ![[strongSelf->_privilegesApp currentUser] useIsRestricted]) {
+                    
+                    NSUInteger timeLeft = [strongSelf privilegesTimeLeft];
+                                        
+                    if (timeLeft > expirationInterval ||
+                        ([strongSelf userHasAdminPrivileges] && timeLeft == 0)) {
+                        
+                        [strongSelf scheduleExpirationTimerWithInterval:expirationInterval
+                                                           isSavedTimer:NO
+                                                            isAutoRenew:NO
+                        ];
+                    }
+                }
+            }
+                     
+            // update the status item if needed
+            [strongSelf showStatusItem:[strongSelf->_privilegesApp showInMenuBar]];
+            
+            for (NSString *keyPath in keys) {
+                
+                [strongSelf postConfigurationChangeNotificationForKeyPath:keyPath];
+            }
+        }];
         
         // define the keys in our prefs we need to observe
         _keysToObserve = [[NSArray alloc] initWithObjects:
@@ -164,6 +260,10 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                               kMTDefaultsShowRemainingTimeInMenuBarKey,
                               kMTDefaultsRemoteLoggingKey,
                               kMTDefaultsEnableSystemExtensionKey,
+                              kMTDefaultsAdminBudgetKey,
+                              kMTDefaultsRequiredProcessPathsKey,
+                              kMTDefaultsHideSettingsButtonKey,
+                              kMTDefaultsHideHelpButtonKey,
                               nil
         ];
         
@@ -210,6 +310,13 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                                                    object:nil
         ];
         
+        // add an observer to detect day changes
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(calendarDayChanged:)
+                                                     name:NSCalendarDayChangedNotification
+                                                   object:nil
+        ];
+        
         // add an observer to detect screen locks
         _lockScreenObserver = [[NSDistributedNotificationCenter defaultCenter] addObserverForName:kMTNotificationNameScreenIsLocked
                                                                                            object:nil
@@ -218,10 +325,16 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             
             if ([self userHasAdminPrivileges] && [self->_privilegesApp revokePrivilegesOnScreenLock]) {
                 
-                os_log(OS_LOG_DEFAULT, "SAPCorp: Revoking administrator privileges for user %{public}@ because the screen has been locked", self->_userName);
-                
                 // remove admin rights
-                [self revokeAdminRightsWithCompletionHandler:^(BOOL success) { return; }];
+                [self revokeAdminRightsWithReason:@"screen has been locked"
+                                completionHandler:^(BOOL success) {
+                    
+                    if (success) {
+                        os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have been revoked because the screen has been locked", self->_userName);
+                    } else {
+                        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to revoke administrator privileges for user %{public}@ when the screen was locked", self->_userName);
+                    }
+                }];
             }
         }];
         
@@ -247,6 +360,7 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                 dispatch_async(dispatch_get_main_queue(), ^{
                     
                     [self invalidateExpirationTimer];
+                    [self startProcessCheckTimer];
                     
                     // update the status item
                     [self showStatusItem:[self->_privilegesApp showInMenuBar]];
@@ -341,11 +455,23 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
         [self invalidateExpirationTimer];
     }
     
-    self->_timerExpirationDate = [NSDate dateWithTimeIntervalSinceNow:(interval * 60)];
+    // if AdminBudget has been enabled, we need to ensure that the expiration date
+    // of the timer does not exceed the available budget.
+    NSInteger remainingBudget = [MTAdminBudget remainingAdminBudget];
+
+    if (remainingBudget > 0 && remainingBudget < interval) {
+        
+        interval = remainingBudget;
+        
+    } else if (remainingBudget == 0) {
+        
+        // make sure we enforce standard user privileges
+        [self enforceBudget];
+        return;
+    }
     
-    [self->_userDefaults setObject:self->_timerExpirationDate
-                            forKey:kMTDefaultsAgentTimerExpirationKey
-    ];
+    self->_timerExpirationDate = [NSDate dateWithTimeIntervalSinceNow:(interval * 60)];
+    [self->_userDefaults setObject:self->_timerExpirationDate forKey:kMTDefaultsAgentTimerExpirationKey];
 
     // post a notification to update the Dock tile
     [self postAutoRevokeIntervalUpdateNotificationWithInterval:interval];
@@ -358,84 +484,111 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                                                                  repeats:YES
                                                                    block:^(NSTimer *timer) {
             
-            NSInteger minutesLeft = [self privilegesTimeLeft];
+            NSInteger remainingBudget = [MTAdminBudget remainingAdminBudget];
+            
+            if (remainingBudget > 0) {
+                
+                [MTAdminBudget increaseUsedAdminBudget];
+                remainingBudget = [MTAdminBudget remainingAdminBudget];
+            }
+            
+            if (remainingBudget == 0) {
+                
+                // make sure we enforce standard user privileges
+                [self enforceBudget];
+                
+            } else {
+                
+                NSInteger minutesLeft = [self privilegesTimeLeft];
+                
+                if (minutesLeft > 0) {
+                    
+                    // post a notification to update the Dock tile
+                    [self postAutoRevokeIntervalUpdateNotificationWithInterval:minutesLeft];
+                    
+                    // update the status item's tooltip
+                    if ([self->_privilegesApp showInMenuBar]) {
+                        
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            [self showStatusItem:YES];
+                        });
+                    }
+                    
+                    // if the administrator privileges are about to expire, we check for privilege renewal.
+                    // if an admin budget has been configured and the remaining budget is less or equal
+                    // the renewalNotificationTime, we don't ask the user for renewal.
+                    NSInteger remainingAdminBudget = [MTAdminBudget remainingAdminBudget];
+                    
+                    if (minutesLeft == renewalNotificationTime &&
+                        [self->_privilegesApp expirationInterval] > renewalNotificationTime &&
+                        (remainingAdminBudget == -1 || [MTAdminBudget remainingAdminBudget] > renewalNotificationTime)) {
+                        
+                        BOOL skipRenewal = NO;
+                        
+                        // if auto-renewal is enabled, we check the running processes and renew
+                        // the privileges quietly if needed. If we renewed the admin privileges,
+                        // we skip the normal renewal process.
+                        NSArray *processPaths = [self->_privilegesApp autoRenewalProcessPaths];
+                        
+                        if ([processPaths count] > 0) {
+                            
+                            NSSet *pathSet = [NSSet setWithArray:processPaths];
+                            
+                            // get the running processes
+                            NSArray *processList = [MTProcessDetails processListWithUserName:self->_userName];
+                            
+                            for (NSDictionary *process in processList) {
+                                
+                                if ([pathSet containsObject:process[@"path"]]) {
+                                    
+                                    os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ are being automatically renewed because the following process is running: %{public}@", self->_userName, process[@"path"]);
+                                    
+                                    skipRenewal = YES;
+                                    [self autoRenewAdminRightsWithCompletionHandler:nil];
+                                    
+                                    break;
+                                }
+                            }
+                        }
 
-            if (minutesLeft > 0) {
-                
-                // post a notification to update the Dock tile
-                [self postAutoRevokeIntervalUpdateNotificationWithInterval:minutesLeft];
-                
-                // update the status item's tooltip
-                if ([self->_privilegesApp showInMenuBar]) {
-                    
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        [self showStatusItem:YES];
-                    });
-                }
-                
-                // if the administrator privileges are about to expire, we check for privilege renewal
-                if (minutesLeft == renewalNotificationTime && [self->_privilegesApp expirationInterval] > renewalNotificationTime) {
-                    
-                    BOOL skipRenewal = NO;
-                    
-                    // if auto-renewal is enabled, we check the running processes and renew
-                    // the privileges quietly if needed. If we renewed the admin privileges,
-                    // we skip the normal renewal process.
-                    NSArray *processPaths = [self->_privilegesApp autoRenewalProcessPaths];
-                    
-                    if ([processPaths count] > 0) {
-                        
-                        NSSet *pathSet = [NSSet setWithArray:processPaths];
-                        
-                        // get the running processes
-                        NSArray *processList = [MTProcessDetails processListWithUserName:self->_userName];
-                        
-                        for (NSDictionary *process in processList) {
-                                                            
-                            if ([pathSet containsObject:process[@"path"]]) {
+                        // if renewals are allowed and we did not renew them automatically, we post a
+                        // notification and ask the user to renew the privileges. if a custom renewal
+                        // workflow has been configured, we run the configured executable instead of
+                        // posting the user notification.
+                        if ([self->_privilegesApp privilegeRenewalAllowed] && !skipRenewal) {
+
+                            NSDictionary *renewalCustomAction = [self->_privilegesApp renewalCustomAction];
+                            NSString *actionPath = [renewalCustomAction objectForKey:kMTDefaultsRenewalCustomActionPathKey];
+                            
+                            if ([actionPath length] > 0) {
                                 
-                                os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ are being automatically renewed because the following process is running: %{public}@", self->_userName, process[@"path"]);
+                                [self launchExecutableAtPath:actionPath
+                                                   arguments:[NSArray arrayWithObject:[NSString stringWithFormat:@"%ld", renewalNotificationTime]]
+                                               usingChecksum:[self->_privilegesApp renewalExecutableChecksum]
+                                ];
                                 
-                                skipRenewal = YES;
-                                [self autoRenewAdminRightsWithCompletionHandler:nil];
-                                
-                                break;
+                            } else {
+
+                                [self displayNotificationOfType:MTLocalNotificationTypeRenew];
                             }
                         }
                     }
                     
-                    // if renewals are allowed and we did not renew them automatically, we post a
-                    // notification and ask the user to renew the privileges. if a custom renewal
-                    // workflow has been configured, we run the configured executable instead of
-                    // posting the user notification.
-                    if ([self->_privilegesApp privilegeRenewalAllowed] && !skipRenewal) {
-                        
-                        NSDictionary *renewalCustomAction = [self->_privilegesApp renewalCustomAction];
-                        NSString *actionPath = [renewalCustomAction objectForKey:kMTDefaultsRenewalCustomActionPathKey];
-                        
-                        if ([actionPath length] > 0) {
-                            
-                            [self launchExecutableAtPath:actionPath
-                                               arguments:[NSArray arrayWithObject:[NSString stringWithFormat:@"%ld", renewalNotificationTime]]
-                                           usingChecksum:[self->_privilegesApp renewalExecutableChecksum]
-                            ];
-                            
-                        } else {
-                            
-                            [self displayNotificationOfType:MTLocalNotificationTypeRenew];
-                        }
-                    }
-                }
-                
-            }  else {
-                
-                dispatch_async(dispatch_get_main_queue(), ^{
+                } else {
                     
-                    [self revokeAdminRightsWithCompletionHandler:^(BOOL success) {
+                    dispatch_async(dispatch_get_main_queue(), ^{
                         
-                        os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have expired", self->_userName);
-                    }];
-                });
+                        [self revokeAdminRightsWithReason:@"privileges expired"
+                                        completionHandler:^(BOOL success) {
+                            
+                            if (success) {
+                                os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have expired", self->_userName);
+                            } else {
+                                os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to revoke administrator privileges for user %{public}@ after expiration", self->_userName);
+                            }
+                        }];
+                    });
+                }
             }
         }];
         
@@ -469,8 +622,222 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
     [self->_userDefaults removeObjectForKey:kMTDefaultsAgentTimerExpirationKey];
 }
 
+#pragma mark - Process monitoring
+
+- (void)startProcessCheckTimer
+{
+    if (![NSThread isMainThread]) {
+
+        dispatch_async(dispatch_get_main_queue(), ^{ [self startProcessCheckTimer]; });
+        return;
+    }
+
+    NSArray *requiredProcessPaths = [_privilegesApp requiredProcessPaths];
+
+    if ([requiredProcessPaths count] == 0 ||
+        [[_privilegesApp currentUser] useIsRestricted]) {
+
+        [self invalidateProcessCheckTimer];
+        
+    } else {
+        
+        BOOL isRunning = [[_privilegesApp currentUser] requiredProcessIsRunning];
+        
+        if ([_processCheckTimer isValid]) {
+            
+            [self updateRequiredProcessRunningState:isRunning];
+            
+        } else {
+            
+            _lastRequiredProcessRunningState = isRunning;
+            
+            __weak AppDelegate *weakSelf = self;
+            
+            _processCheckTimer = [NSTimer timerWithTimeInterval:5.0
+                                                        repeats:YES
+                                                          block:^(NSTimer *timer) {
+                
+                AppDelegate *strongSelf = weakSelf;
+                
+                if (strongSelf) {
+                    
+                    [strongSelf checkRequiredProcessState];
+                    
+                } else {
+                    
+                    [timer invalidate];
+                }
+            }];
+            
+            [[NSRunLoop mainRunLoop] addTimer:_processCheckTimer forMode:NSRunLoopCommonModes];
+        }
+    }
+}
+
+- (void)checkRequiredProcessState
+{
+    if (![NSThread isMainThread]) {
+
+        dispatch_async(dispatch_get_main_queue(), ^{ [self checkRequiredProcessState]; });
+        return;
+    }
+
+    NSArray *requiredProcessPaths = [_privilegesApp requiredProcessPaths];
+
+    if ([requiredProcessPaths count] == 0 ||
+        [[_privilegesApp currentUser] useIsRestricted]) {
+
+        [self invalidateProcessCheckTimer];
+        
+    } else {
+        
+        BOOL isRunning = [[_privilegesApp currentUser] requiredProcessIsRunning];
+        [self updateRequiredProcessRunningState:isRunning];
+        
+        if (!isRunning && !_processRevocationInProgress && [self userHasAdminPrivileges]) {
+            
+            _processRevocationInProgress = YES;
+            
+            [self revokeAdminRightsWithReason:@"none of the required processes is running"
+                            completionHandler:^(BOOL success) {
+                
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    self->_processRevocationInProgress = NO;
+                    
+                    if (success) {
+                        
+                        os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have been revoked because none of the required processes were running anymore", self->_userName);
+                        
+                    } else {
+                        
+                        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to revoke administrator privileges for user %{public}@ when none of the required processes were running anymore", self->_userName);
+                    }
+                });
+            }];
+        }
+    }
+}
+
+- (void)updateRequiredProcessRunningState:(BOOL)isRunning
+{
+    if (![NSThread isMainThread]) {
+        
+        dispatch_async(dispatch_get_main_queue(), ^{ [self updateRequiredProcessRunningState:isRunning]; });
+        return;
+    }
+    
+    BOOL previousState = _lastRequiredProcessRunningState;
+    
+    if (previousState != isRunning) {
+        
+        _lastRequiredProcessRunningState = isRunning;
+    
+        [self postRequiredProcessStateChangedNotification];
+        [self showStatusItem:[_privilegesApp showInMenuBar]];
+    }
+}
+
+- (void)invalidateProcessCheckTimer
+{
+    if (![NSThread isMainThread]) {
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self invalidateProcessCheckTimer];
+        });
+
+        return;
+    }
+
+    if (_processCheckTimer) {
+
+        [_processCheckTimer invalidate];
+        _processCheckTimer = nil;
+    }
+}
+
+#pragma mark - Admin Budget
+
+- (void)resetBudget
+{
+    if ([_privilegesApp adminBudget] > 0) {
+        
+        BOOL success = [MTAdminBudget resetUsedAdminBudget];
+        
+        if (success) {
+            
+            os_log(OS_LOG_DEFAULT, "SAPCorp: The admin budget for user %{public}@ has been reset", self->_userName);
+        }
+        
+        [self postConfigurationChangeNotificationForKeyPath:kMTDefaultsAdminBudgetExpiredKey];
+    }
+}
+
+- (void)enforceBudget
+{
+    if (![NSThread isMainThread]) {
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            
+            [self enforceBudget];
+        });
+            
+        return;
+    }
+    
+    NSInteger remainingBudget = [MTAdminBudget remainingAdminBudget];
+    
+    // admin budget used up
+    if (remainingBudget == 0) {
+        
+        // notify only when the expired state actually changes
+        if (![[_privilegesApp currentUser] hasExpiredAdminBudget]) {
+            
+            [[self->_privilegesApp currentUser] setExpiredAdminBudget:YES];
+            [self postConfigurationChangeNotificationForKeyPath:kMTDefaultsAdminBudgetExpiredKey];
+        }
+        
+        // do not start another budget revocation while one is running
+        if (!_budgetRevocationInProgress && [self userHasAdminPrivileges]) {
+            
+            _budgetRevocationInProgress = YES;
+            
+            [self revokeAdminRightsWithReason:@"admin budget has used up"
+                            completionHandler:^(BOOL success) {
+                
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    self->_budgetRevocationInProgress = NO;
+                    
+                    if (success) {
+                        os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have been revoked because the admin budget has been used up", self->_userName);
+                    } else {
+                        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to revoke administrator privileges for user %{public}@ when the admin budget was used up", self->_userName);
+                    }
+                });
+            }];
+        }
+    
+    // admin budget has been disabled (profile removed) or
+    // admin budget was expired but is available again
+    } else if ((remainingBudget == -1 || remainingBudget > 0) &&
+               [[_privilegesApp currentUser] hasExpiredAdminBudget]) {
+        
+        [[_privilegesApp currentUser] setExpiredAdminBudget:NO];
+        [self postConfigurationChangeNotificationForKeyPath:kMTDefaultsAdminBudgetExpiredKey];
+    }
+}
+
+#pragma mark -
+
 - (void)enforceFixedPrivileges
 {
+    if (![NSThread isMainThread]) {
+
+        dispatch_async(dispatch_get_main_queue(), ^{ [self enforceFixedPrivileges]; });
+        return;
+    }
+    
     NSString *enforcedPrivileges = [_privilegesApp enforcedPrivilegeType];
     BOOL userHasAdminPrivileges = [self userHasAdminPrivileges];
     
@@ -484,7 +851,8 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             
         } else if ([enforcedPrivileges isEqualToString:kMTEnforcedPrivilegeTypeUser] && userHasAdminPrivileges) {
             
-            [self revokeAdminRightsWithCompletionHandler:^(BOOL success) { return; }];
+            [self revokeAdminRightsWithReason:@"forced standard user"
+                            completionHandler:^(BOOL success) { return; }];
         }
         
     } else {
@@ -496,6 +864,8 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             [self scheduleExpirationTimerWithInterval:[_privilegesApp expirationInterval] isSavedTimer:NO isAutoRenew:NO];
         }
     }
+    
+    [self startProcessCheckTimer];
 }
 
 - (void)launchExecutableAtPath:(NSString*)executablePath
@@ -662,13 +1032,29 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
     
     switch (type) {
             
-        case MTLocalNotificationTypeGrantSuccess:
-            notificationMessage = NSLocalizedString(@"notificationMessage_GrantSuccess", nil);
-            break;
+        case MTLocalNotificationTypeGrantSuccess: {
             
-        case MTLocalNotificationTypeRevokeSuccess:
-            notificationMessage = NSLocalizedString(@"notificationMessage_RevokeSuccess", nil);
+            notificationMessage = NSLocalizedString(@"notificationMessage_GrantSuccess", nil);
+            
+            if ([_privilegesApp adminBudget] > 0) {
+                
+                notificationMessage = [notificationMessage stringByAppendingString:[self remainingBudgetMessage]];
+            }
+            
             break;
+        }
+            
+        case MTLocalNotificationTypeRevokeSuccess: {
+            
+            notificationMessage = NSLocalizedString(@"notificationMessage_RevokeSuccess", nil);
+            
+            if ([_privilegesApp adminBudget] > 0) {
+                
+                notificationMessage = [notificationMessage stringByAppendingString:[self remainingBudgetMessage]];
+            }
+            
+            break;
+        }
             
         case MTLocalNotificationTypeError:
             notificationMessage = NSLocalizedString(@"notificationMessage_Error", nil);
@@ -679,9 +1065,17 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             hasAction = YES;
             break;
             
-        case MTLocalNotificationTypeRenewSuccess:
+        case MTLocalNotificationTypeRenewSuccess: {
+            
             notificationMessage = NSLocalizedString(@"notificationMessage_RenewSuccess", nil);
+            
+            if ([_privilegesApp adminBudget] > 0) {
+                
+                notificationMessage = [notificationMessage stringByAppendingString:[self remainingBudgetMessage]];
+            }
+            
             break;
+        }
             
         case MTLocalNotificationTypeAutoRenewSuccess:
             notificationMessage = NSLocalizedString(@"notificationMessage_AutoRenewSuccess", nil);
@@ -701,6 +1095,33 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                                    completionHandler:nil
         ];
     }
+}
+
+- (NSString*)remainingBudgetMessage
+{
+    NSMutableString *budgetMessage = [[NSMutableString alloc] init];
+    NSInteger remainingBudget = [MTAdminBudget remainingAdminBudget];
+    
+    if (remainingBudget >= 0) {
+                
+        [budgetMessage appendString:@" "];
+        
+        if (remainingBudget > 0) {
+            
+            NSString *remainingTimeString = [MTPrivileges stringForDuration:remainingBudget
+                                                                  localized:YES
+                                                               naturalScale:NO
+            ];
+            
+            [budgetMessage appendString:[NSString localizedStringWithFormat:NSLocalizedString(@"notificationMessage_BudgetLeft", nil), remainingTimeString]];
+            
+        } else if (remainingBudget == 0) {
+            
+            [budgetMessage appendString:NSLocalizedString(@"notificationMessage_NoBudgetLeft", nil)];
+        }
+    }
+    
+    return budgetMessage;
 }
 
 - (void)handleSystemExtensionConfigChange
@@ -744,54 +1165,11 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
 {
     if (object == [_privilegesApp userDefaults] && [_keysToObserve containsObject:keyPath]) {
         
-        if ([keyPath isEqualToString:kMTDefaultsEnableSystemExtensionKey]) {
-            
-            // workaround for bug that is causing observeValueForKeyPath to be called multiple times.
-            // so every notification resets the timer and if we got no new notifications for 5 seconds,
-            // we evaluate the changes.
-            if (_fixTimeoutObserverTimer) { [_fixTimeoutObserverTimer invalidate]; };
-            _fixTimeoutObserverTimer = [NSTimer scheduledTimerWithTimeInterval:5.0
-                                                                       repeats:NO
-                                                                         block:^(NSTimer *timer) {
-                [self handleSystemExtensionConfigChange];
-             }];
-            
-        } else {
-            
-            if ([keyPath isEqualToString:kMTDefaultsEnforcePrivilegesKey] ||
-                [keyPath isEqualToString:kMTDefaultsLimitToUserKey] ||
-                [keyPath isEqualToString:kMTDefaultsLimitToGroupKey]) {
-                
-                [self enforceFixedPrivileges];
-                
-            } else if ([keyPath isEqualToString:kMTDefaultsExpirationIntervalKey] ||
-                       [keyPath isEqualToString:kMTDefaultsExpirationIntervalMaxKey]) {
-                
-                // invalidate or (re)schedule our timer if needed
-                if ([_privilegesApp expirationInterval] == 0) {
-                    
-                    [self invalidateExpirationTimer];
-                    
-                } else if ([self privilegesTimeLeft] > [_privilegesApp expirationInterval] ||
-                           ([self userHasAdminPrivileges] && [self privilegesTimeLeft] == 0)) {
-                    
-                    [self scheduleExpirationTimerWithInterval:[_privilegesApp expirationInterval] isSavedTimer:NO isAutoRenew:NO];
-                }
-                
-            } else if ([keyPath isEqualToString:kMTDefaultsRemoteLoggingKey]) {
-                
-                [self initializeLogManager];
-            }
-            
-            // update the status item if needed
-            [self showStatusItem:[self->_privilegesApp showInMenuBar]];
-            
-            [self postConfigurationChangeNotificationForKeyPath:keyPath];
-        }
+        [_preferenceDebounce addPreferenceKey:keyPath];
         
     } else if ((object == _appGroupDefaults && [_appGroupToObserve containsObject:keyPath]) ||
                (object == _statusItem && [keyPath isEqualToString:@"visible"])) {
-        
+            
         if (object == _statusItem) { [_appGroupDefaults setBool:NO forKey:kMTDefaultsShowInMenuBarKey]; }
         [self showStatusItem:[self->_privilegesApp showInMenuBar]];
         
@@ -1054,14 +1432,15 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
         // we provide dummy completion handlers here instead of nil,
         // to make sure the script or application runs after privileges
         // changed (if configured)
-        [self revokeAdminRightsWithCompletionHandler:^(BOOL success) { return; }];
+        [self revokeAdminRightsWithReason:@"requested by user"
+                        completionHandler:^(BOOL success) { return; }];
         
     } else {
         
         // in some cases we cannot request admin privileges from the status item.
         // in these cases we just open the Privileges app instead to allow the
         // user to request admin privileges there.
-        if ([_privilegesApp reasonRequired] || ![_privilegesApp policyAccepted]) {
+        if ([_privilegesApp reasonRequired] || ![[_privilegesApp currentUser] policyAccepted]) {
             
             [MTPrivileges openMainApplication];
             
@@ -1149,6 +1528,15 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
      ];
 }
 
+- (void)postRequiredProcessStateChangedNotification
+{
+    [[NSDistributedNotificationCenter defaultCenter] postNotificationName:kMTNotificationNameProcessStateDidChange
+                                                                  object:nil
+                                                                userInfo:nil
+                                                                 options:NSNotificationDeliverImmediately
+    ];
+}
+
 #pragma mark - System time changed
 
 - (void)systemTimeChanged:(NSNotification*)notification
@@ -1156,11 +1544,24 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
     if ([self userHasAdminPrivileges] &&
         [_privilegesApp revokePrivilegesAfterSystemTimeChange]) {
         
-        os_log(OS_LOG_DEFAULT, "SAPCorp: Revoking administrator privileges for user %{public}@ because system time changed", self->_userName);
-        
         // remove admin rights
-        [self revokeAdminRightsWithCompletionHandler:^(BOOL success) { return; }];
+        [self revokeAdminRightsWithReason:@"system time changed"
+                        completionHandler:^(BOOL success) {
+            
+            if (success) {
+                os_log(OS_LOG_DEFAULT, "SAPCorp: Administrator privileges for user %{public}@ have been revoked because system time changed", self->_userName);
+            } else {
+                os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to revoke administrator privileges for user %{public}@ when system time changed", self->_userName);
+            }
+        }];
     }
+}
+
+#pragma mark - Calendar day changed
+
+- (void)calendarDayChanged:(NSNotification*)notification
+{
+    [self resetBudget];
 }
 
 #pragma mark - Exported methods
@@ -1204,6 +1605,8 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                     
                     // post a notification to inform the Dock tile plugin
                     [self postPrivilegesChangedNotification];
+                    
+                    if (!isRestricted && !adminEnforced) { [self startProcessCheckTimer]; }
                     
                     // update the status item
                     dispatch_async(dispatch_get_main_queue(), ^{ [self showStatusItem:[self->_privilegesApp showInMenuBar]]; });
@@ -1257,99 +1660,9 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
 
 - (void)revokeAdminRightsWithCompletionHandler:(void(^)(BOOL success))completionHandler
 {
-    BOOL isRestricted = [[_privilegesApp currentUser] useIsRestricted];
-    BOOL userEnforced = [[_privilegesApp enforcedPrivilegeType] isEqualToString:kMTEnforcedPrivilegeTypeUser];
-    NSString *reason = ([self privilegesTimeLeft] > 0) ? @"requested by user" : @"privileges expired";
-    
-    if (!isRestricted || userEnforced) {
-        
-        [self invalidateExpirationTimer];
-        _ignoreAdminGroupChanges = YES;
-        
-        [_daemonConnection connectToDaemonAndExecuteCommandBlock:^{
-            
-            [[[self->_daemonConnection connection] remoteObjectProxyWithErrorHandler:^(NSError *error) {
-                
-                os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to connect to daemon: %{public}@", error);
-                self->_ignoreAdminGroupChanges = NO;
-                if (completionHandler) { completionHandler(NO); }
-                
-            }] removeAdminRightsFromUser:self->_userName
-                                  reason:reason
-                       completionHandler:^(BOOL success) {
-                
-                self->_adminRightsExpected = !success;
-                
-                if (!isRestricted && !userEnforced) {
-                    
-                    [self displayNotificationOfType:(success) ? MTLocalNotificationTypeRevokeSuccess : MTLocalNotificationTypeError];
-                }
-                
-                if (success) {
-                    
-                    [[self->_privilegesApp currentUser] setUnexpectedPrivilegeState:NO];
-                    
-                    // post a notification to inform the Dock tile plugin
-                    [self postPrivilegesChangedNotification];
-                    
-                    // update the status item
-                    dispatch_async(dispatch_get_main_queue(), ^{ [self showStatusItem:[self->_privilegesApp showInMenuBar]]; });
-                    
-                    if (!isRestricted && !userEnforced) {
-                        
-                        // remote logging
-                        if ([self->_privilegesApp remoteLoggingConfiguration]) {
-                            [self remoteLoggingTaskWithReason:reason];
-                        }
-                        
-                        // run a script or application if configured
-                        if (![self->_privilegesApp runActionAfterGrantOnly]) {
-                            
-                            if (completionHandler && [self->_privilegesApp postChangeExecutablePath]) {
-                                
-                                NSMutableArray *launchArguments = [NSMutableArray arrayWithObjects:
-                                                                       self->_userName,
-                                                                       @"user",
-                                                                       nil
-                                ];
-                                    
-                                if ([self->_privilegesApp passReasonToExecutable]) { [launchArguments addObject:reason]; }
-                                
-                                [self launchExecutableAtPath:[self->_privilegesApp postChangeExecutablePath]
-                                                   arguments:launchArguments
-                                               usingChecksum:[self->_privilegesApp postChangeExecutableChecksum]
-                                ];
-                            }
-                        }
-                    }
-                }
-                
-                self->_ignoreAdminGroupChanges = NO;
-                
-                if (completionHandler) { completionHandler(success); }
-                
-            }];
-        }];
-        
-    } else {
-        
-        if (completionHandler) { completionHandler(NO); }
-    }
-}
-
-- (void)autoRenewAdminRightsWithCompletionHandler:(void(^)(BOOL success))completionHandler
-{
-    BOOL success = NO;
-    
-    if ([self userHasAdminPrivileges] && [_expirationTimer isValid]) {
-            
-        [self scheduleExpirationTimerWithInterval:[_privilegesApp expirationInterval] isSavedTimer:NO isAutoRenew:YES];
-        success = YES;
-    }
-    
-    [self displayNotificationOfType:(success) ? MTLocalNotificationTypeAutoRenewSuccess : MTLocalNotificationTypeError];
-    
-    if (completionHandler) { completionHandler(success); }
+    [self revokeAdminRightsWithReason:@"requested by user"
+                    completionHandler:completionHandler
+    ];
 }
 
 - (void)renewAdminRightsWithCompletionHandler:(void(^)(BOOL success))completionHandler
@@ -1431,6 +1744,124 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
         
         BOOL executable = [MTSystemInfo isExecutableFileAtURL:url];
         reply(executable);
+    }
+}
+
+- (void)remainingBudgetWithReply:(void(^)(NSInteger remainingBudget))reply
+{
+    if (reply) {
+        
+        NSInteger remainingBudget = [MTAdminBudget remainingAdminBudget];
+        reply(remainingBudget);
+    }
+}
+
+- (void)requiredProcessRunningWithReply:(void(^)(BOOL isRunning))reply
+{
+    if (reply) {
+        
+        BOOL isRunning = [[_privilegesApp currentUser] requiredProcessIsRunning];
+        reply(isRunning);
+    }
+}
+
+#pragma mark -
+
+- (void)autoRenewAdminRightsWithCompletionHandler:(void(^)(BOOL success))completionHandler
+{
+    BOOL success = NO;
+    
+    if ([self userHasAdminPrivileges] && [_expirationTimer isValid]) {
+            
+        [self scheduleExpirationTimerWithInterval:[_privilegesApp expirationInterval] isSavedTimer:NO isAutoRenew:YES];
+        success = YES;
+    }
+    
+    [self displayNotificationOfType:(success) ? MTLocalNotificationTypeAutoRenewSuccess : MTLocalNotificationTypeError];
+    
+    if (completionHandler) { completionHandler(success); }
+}
+
+- (void)revokeAdminRightsWithReason:(NSString*)reason completionHandler:(void(^)(BOOL success))completionHandler
+{
+    BOOL isRestricted = [[_privilegesApp currentUser] useIsRestricted];
+    BOOL userEnforced = [[_privilegesApp enforcedPrivilegeType] isEqualToString:kMTEnforcedPrivilegeTypeUser];
+    
+    if (!isRestricted || userEnforced) {
+        
+        [self invalidateExpirationTimer];
+        _ignoreAdminGroupChanges = YES;
+        
+        [_daemonConnection connectToDaemonAndExecuteCommandBlock:^{
+            
+            [[[self->_daemonConnection connection] remoteObjectProxyWithErrorHandler:^(NSError *error) {
+                
+                os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to connect to daemon: %{public}@", error);
+                self->_ignoreAdminGroupChanges = NO;
+                if (completionHandler) { completionHandler(NO); }
+                
+            }] removeAdminRightsFromUser:self->_userName
+                                  reason:reason
+                       completionHandler:^(BOOL success) {
+                
+                self->_adminRightsExpected = !success;
+                
+                if (!isRestricted && !userEnforced) {
+                    
+                    [self displayNotificationOfType:(success) ? MTLocalNotificationTypeRevokeSuccess : MTLocalNotificationTypeError];
+                }
+                
+                if (success) {
+                                        
+                    [[self->_privilegesApp currentUser] setUnexpectedPrivilegeState:NO];
+                    
+                    if ([self->_privilegesApp policyBannerShowAlways]) { [[self->_privilegesApp currentUser] setPolicyAccepted:NO]; }
+                    
+                    // post a notification to inform the Dock tile plugin
+                    [self postPrivilegesChangedNotification];
+                    
+                    // update the status item
+                    dispatch_async(dispatch_get_main_queue(), ^{ [self showStatusItem:[self->_privilegesApp showInMenuBar]]; });
+                    
+                    if (!isRestricted && !userEnforced) {
+                        
+                        // remote logging
+                        if ([self->_privilegesApp remoteLoggingConfiguration]) {
+                            [self remoteLoggingTaskWithReason:reason];
+                        }
+                        
+                        // run a script or application if configured
+                        if (![self->_privilegesApp runActionAfterGrantOnly]) {
+                            
+                            if (completionHandler && [self->_privilegesApp postChangeExecutablePath]) {
+                                
+                                NSMutableArray *launchArguments = [NSMutableArray arrayWithObjects:
+                                                                       self->_userName,
+                                                                       @"user",
+                                                                       nil
+                                ];
+                                    
+                                if ([self->_privilegesApp passReasonToExecutable]) { [launchArguments addObject:reason]; }
+                                
+                                [self launchExecutableAtPath:[self->_privilegesApp postChangeExecutablePath]
+                                                   arguments:launchArguments
+                                               usingChecksum:[self->_privilegesApp postChangeExecutableChecksum]
+                                ];
+                            }
+                        }
+                    }
+                }
+                
+                self->_ignoreAdminGroupChanges = NO;
+                
+                if (completionHandler) { completionHandler(success); }
+                
+            }];
+        }];
+        
+    } else {
+        
+        if (completionHandler) { completionHandler(NO); }
     }
 }
 

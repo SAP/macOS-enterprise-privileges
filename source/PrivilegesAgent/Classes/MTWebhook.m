@@ -98,6 +98,19 @@
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:_url];
     [request setHTTPMethod:@"POST"];
     [request setValue:@"application/json;charset=utf-8" forHTTPHeaderField:@"Content-Type"];
+    
+    // add additional header fields if configured
+    for (NSString *headerField in [_additionalHeaderFields allKeys]) {
+
+        id headerValue = [_additionalHeaderFields objectForKey:headerField];
+
+        if ([headerValue isKindOfClass:[NSString class]]) {
+            
+            NSString *valueString = (NSString*)headerValue;
+            [request setValue:valueString forHTTPHeaderField:headerField];
+        }
+    }
+    
     [request setHTTPBody:data];
     
     NSURLSessionDataTask *dataTask = [_session dataTaskWithRequest:request

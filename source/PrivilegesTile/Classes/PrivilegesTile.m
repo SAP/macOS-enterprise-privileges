@@ -92,6 +92,7 @@
                                               kMTDefaultsLimitToGroupKey,
                                               kMTDefaultsIconAppearanceThemeKey,
                                               kMTDefaultsIconAppearanceTintColorKey,
+                                              kMTDefaultsAdminBudgetExpiredKey,
                                               nil
                     ];
                     
@@ -104,7 +105,7 @@
                             
                         } else if ([keysToObserve containsObject:changedKey]) {
                             
-                            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                            dispatch_async(dispatch_get_main_queue(), ^{
                                 
                                 [self updateDockTileIcon:dockTile];
                             });
@@ -160,16 +161,25 @@
                  [privilegesItem setTitle:NSLocalizedStringFromTableInBundle(@"revertMenuItem", @"LocalizableMenu", _pluginBundle, nil)];
                  [privilegesItem setAction:@selector(revertPrivileges)];
                  
+                 // disable the item if required
+                 [privilegesItem setEnabled:![[_privilegesApp currentUser] useIsRestricted]];
+                 
              } else {
                  
                  [privilegesItem setTitle:NSLocalizedStringFromTableInBundle(@"requestMenuItem", @"LocalizableMenu", _pluginBundle, nil)];
                  [privilegesItem setAction:@selector(requestPrivileges)];
+                 
+                 // disable the item if required
+                 [privilegesItem setEnabled:!(
+                                              [[_privilegesApp currentUser] useIsRestricted] ||
+                                              [[_privilegesApp currentUser] hasExpiredAdminBudget] ||
+                                              ![[_privilegesApp currentUser] requiredProcessIsRunning]
+                                              )
+                 ];
+                 
              }
              
              [privilegesItem setTarget:self];
-             
-             // disable the item if required
-             [privilegesItem setEnabled:![[_privilegesApp currentUser] useIsRestricted]];
              
              [_dockTileMenu addItem:privilegesItem];
              
@@ -177,7 +187,13 @@
              // is enabled AND (either "authentication is not required" OR "authentication is required but
              // not for renewals" OR "authentication is required for renewals AND biometric authentication
              // has been enabled for the command line tool".
-             if (hasAdminPrivileges && [_privilegesApp privilegeRenewalAllowed] && [_privilegesApp expirationInterval] > 0 && _showsBadgeLabel &&
+             if ([privilegesItem isEnabled] &&
+                 hasAdminPrivileges &&
+                 [_privilegesApp privilegeRenewalAllowed] &&
+                 [_privilegesApp expirationInterval] > 0 &&
+                 _showsBadgeLabel &&
+                 ![[_privilegesApp currentUser] hasExpiredAdminBudget] &&
+                 [[_privilegesApp currentUser] requiredProcessIsRunning] &&
                  (![_privilegesApp authenticationRequired] ||
                   ([_privilegesApp authenticationRequired] && ![_privilegesApp renewalFollowsAuthSetting]) ||
                   ([_privilegesApp authenticationRequired] && [_privilegesApp renewalFollowsAuthSetting] && [_privilegesApp allowCLIBiometricAuthentication]))) {
@@ -233,7 +249,11 @@
             soundPath = @"/System/Library/Frameworks/SecurityInterface.framework/Versions/A/Resources/lockClosing.aif";
         }
         
-        if ([[_privilegesApp currentUser] useIsRestricted]) { iconName = [iconName stringByAppendingString:@"_managed"]; }
+        if ([[_privilegesApp currentUser] useIsRestricted] ||
+            [[_privilegesApp currentUser] hasExpiredAdminBudget]) {
+            
+            iconName = [iconName stringByAppendingString:@"_managed"];
+        }
         
         // play a lock/unlock sound if VoiceOver is enbled
         if ([[NSWorkspace sharedWorkspace] isVoiceOverEnabled]) {
@@ -321,7 +341,7 @@
     // user to request admin privileges there.
     if (([_privilegesApp authenticationRequired] && ![_privilegesApp allowCLIBiometricAuthentication]) ||
         [_privilegesApp reasonRequired] ||
-        ![_privilegesApp policyAccepted]) {
+        ![[_privilegesApp currentUser] policyAccepted]) {
         
         [MTPrivileges openMainApplication];
         

@@ -1254,6 +1254,256 @@
         }
       }
     },
+    "notificationMessage_BudgetLeft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك حاليًا %1$(remainingBudget)@ متبقية من ميزانية المسؤول لهذا اليوم."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В момента имате оставащи %1$(remainingBudget)@ от днешния администраторски бюджет."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualment us queden %1$(remainingBudget)@ del pressupost d’administrador d’avui."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuálně vám zbývá %1$(remainingBudget)@ z dnešního administrátorského rozpočtu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har i øjeblikket %1$(remainingBudget)@ tilbage af dagens administratorbudget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast aktuell noch %1$(remainingBudget)@ in Deinem heutigen Admin-Budget."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτήν τη στιγμή σας απομένουν %1$(remainingBudget)@ από το σημερινό όριο διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinulla on tällä hetkellä %1$(remainingBudget)@ jäljellä tämän päivän ylläpitäjäbudjetista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו לך כעת %1$(remainingBudget)@ בתקציב המנהל של היום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के व्यवस्थापक बजट में अभी आपके पास %1$(remainingBudget)@ शेष है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutačno vam je preostalo %1$(remainingBudget)@ u današnjem administratorskom budžetu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelenleg %1$(remainingBudget)@ maradt a mai adminisztrátori keretből."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini Anda masih memiliki %1$(remainingBudget)@ tersisa dalam anggaran admin hari ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento ha ancora %1$(remainingBudget)@ disponibile nel budget amministratore di oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日の管理者予算は現在%1$(remainingBudget)@残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 관리자 예산에서 현재 %1$(remainingBudget)@이(가) 남아 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda masih mempunyai %1$(remainingBudget)@ dalam bajet pentadbir hari ini."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har for øyeblikket %1$(remainingBudget)@ igjen av dagens administratorbudsjett."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt momenteel nog %1$(remainingBudget)@ over in het beheerdersbudget van vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecnie masz jeszcze %1$(remainingBudget)@ w dzisiejszym budżecie administratora."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În prezent, mai aveți %1$(remainingBudget)@ din bugetul de administrator de astăzi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня у вас осталось %1$(remainingBudget)@ из бюджета администратора."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentálne vám zostáva %1$(remainingBudget)@ z dnešného rozpočtu správcu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutno vam je v današnjem skrbniškem proračunu ostalo še %1$(remainingBudget)@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har för närvarande %1$(remainingBudget)@ kvar av dagens administratörsbudget."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะนี้คุณเหลือ %1$(remainingBudget)@ ในงบประมาณผู้ดูแลระบบของวันนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yönetici bütçenizde şu anda %1$(remainingBudget)@ kaldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наразі у вас залишилося %1$(remainingBudget)@ із сьогоднішнього бюджету адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện bạn còn %1$(remainingBudget)@ trong ngân sách quản trị viên hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理员预算目前还剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
+          }
+        }
+      }
+    },
     "notificationMessage_Error" : {
       "localizations" : {
         "ar" : {
@@ -1750,6 +2000,256 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已成功授予管理員權限。"
+          }
+        }
+      }
+    },
+    "notificationMessage_NoBudgetLeft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استنفاد ميزانية المسؤول لهذا اليوم."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Днешният администраторски бюджет е изчерпан."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pressupost d’administrador d’avui s’ha esgotat."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešní administrátorský rozpočet byl vyčerpán."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratorbudget er brugt op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das heutige Admin-Budget ist aufgebraucht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το σημερινό όριο διαχειριστή έχει εξαντληθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El presupuesto de administrador de hoy se ha agotado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El presupuesto de administrador de hoy se ha agotado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän päivän ylläpitäjäbudjetti on käytetty loppuun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le budget d’administration d’aujourd’hui est épuisé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le budget d’administration d’aujourd’hui est épuisé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב המנהל של היום נוצל במלואו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज का व्यवस्थापक बजट समाप्त हो गया है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Današnji administratorski budžet je potrošen."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mai adminisztrátori keret elfogyott."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran admin hari ini telah habis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il budget amministratore di oggi è esaurito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日の管理者予算は使い切られました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 관리자 예산을 모두 사용했습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajet pentadbir hari ini telah digunakan sepenuhnya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratorbudsjett er brukt opp."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het beheerdersbudget van vandaag is opgebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejszy budżet administratora został wykorzystany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O orçamento de administrador de hoje foi esgotado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O orçamento de administrador de hoje foi esgotado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugetul de administrator de astăzi a fost epuizat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет администратора на сегодня исчерпан."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešný rozpočet správcu bol vyčerpaný."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Današnji skrbniški proračun je porabljen."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratörsbudget är slut."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้งบประมาณผู้ดูแลระบบของวันนี้หมดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yönetici bütçesi tükendi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогоднішній бюджет адміністратора вичерпано."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách quản trị viên hôm nay đã được sử dụng hết."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理员预算已用完。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理員預算已用完。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理員預算已用完。"
           }
         }
       }

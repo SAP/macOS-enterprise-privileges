@@ -37,13 +37,17 @@ BOOL mt_acceptsFirstResponder(id self, SEL _cmd) {
 @property (nonatomic, strong, readwrite) MTReasonAccessoryController *accessoryController;
 @property (nonatomic, strong, readwrite) NSOperationQueue *operationQueue;
 @property (nonatomic, strong, readwrite) NSAlert *alert;
-@property (nonatomic, strong, readwrite) NSEvent *eventMonitor;
+@property (nonatomic, strong, readwrite) id eventMonitor;
+@property (nonatomic, strong, readwrite) NSUUID *mainWindowRequestIdentifier;
 @property (retain) id configurationObserver;
 @property (retain) id privilegesObserver;
+@property (retain) id processObserver;
 @property (assign) NSUInteger minReasonLength;
 @property (assign) NSUInteger maxReasonLength;
 @property (assign) BOOL enableRequestButton;
 @property (assign) BOOL authSuccess;
+@property (assign) BOOL rebuildMainWindowAfterSheetCloses;
+@property (assign) BOOL settingsWindowIsOpen;
 @end
 
 extern void CoreDockSendNotification(CFStringRef, void*);
@@ -100,17 +104,29 @@ extern void CoreDockSendNotification(CFStringRef, void*);
                                               kMTDefaultsEnforcePrivilegesKey,
                                               kMTDefaultsLimitToUserKey,
                                               kMTDefaultsLimitToGroupKey,
+                                              kMTDefaultsAdminBudgetKey,
+                                              kMTDefaultsRequiredProcessPathsKey,
+                                              kMTDefaultsHideSettingsButtonKey,
+                                              kMTDefaultsHideHelpButtonKey,
                                               nil
                     ];
                     
                     if (changedKey && [keysToObserve containsObject:changedKey]) {
-                        
-                        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                            
-                            if (![[self->_settingsWindowController window] isVisible]) {
                                 
-                                [[self->_alert window] close];
-                                [self showMainWindow];
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            
+                            if (!self->_settingsWindowIsOpen &&
+                                !self->_rebuildMainWindowAfterSheetCloses) {
+                                    
+                                if ([[self->_alert window] sheetParent]) {
+                                    
+                                    self->_rebuildMainWindowAfterSheetCloses = YES;
+                                    [NSApp endSheet:[self->_alert window]];
+                                    
+                                } else {
+                                    
+                                    [self showMainWindow];
+                                }
                             }
                         });
                     }
@@ -122,8 +138,45 @@ extern void CoreDockSendNotification(CFStringRef, void*);
                                                                                                 queue:nil
                                                                                            usingBlock:^(NSNotification *notification) {
                 
-                if ([self->_alert window]) { [NSApp endSheet:[self->_alert window]]; }
-                [self showMainWindow];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    if (!self->_settingsWindowIsOpen &&
+                        !self->_rebuildMainWindowAfterSheetCloses) {
+                            
+                        if ([[self->_alert window] sheetParent]) {
+                            
+                            self->_rebuildMainWindowAfterSheetCloses = YES;
+                            [NSApp endSheet:[self->_alert window]];
+                            
+                        } else {
+                            
+                            [self showMainWindow];
+                        }
+                    }
+                });
+            }];
+            
+            _processObserver = [[NSDistributedNotificationCenter defaultCenter] addObserverForName:kMTNotificationNameProcessStateDidChange
+                                                                                            object:nil
+                                                                                             queue:nil
+                                                                                        usingBlock:^(NSNotification *notification) {
+                
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    if (!self->_settingsWindowIsOpen &&
+                        !self->_rebuildMainWindowAfterSheetCloses) {
+                            
+                        if ([[self->_alert window] sheetParent]) {
+                            
+                            self->_rebuildMainWindowAfterSheetCloses = YES;
+                            [NSApp endSheet:[self->_alert window]];
+                            
+                        } else {
+                            
+                            [self showMainWindow];
+                        }
+                    }
+                });
             }];
             
             [self showMainWindow];
@@ -132,6 +185,129 @@ extern void CoreDockSendNotification(CFStringRef, void*);
 }
 
 - (void)showMainWindow
+{
+    if (![NSThread isMainThread]) {
+        
+        dispatch_async(dispatch_get_main_queue(), ^{ [self showMainWindow]; });
+        return;
+    }
+    
+    if ([[_settingsWindowController window] isVisible] || _settingsWindowIsOpen) { return; }
+    
+    NSUUID *requestIdentifier = [NSUUID UUID];
+    _mainWindowRequestIdentifier = requestIdentifier;
+    
+    NSInteger expirationInterval = [_privilegesApp expirationInterval];
+    
+    BOOL needsBudgetRequest = ([_privilegesApp adminBudget] > 0);
+    BOOL needsProcessRequest = ([[_privilegesApp requiredProcessPaths] count] > 0);
+    
+    if (needsBudgetRequest || needsProcessRequest) {
+        
+        __block NSInteger remainingBudget = 0;
+        __block BOOL requiredProcessRunning = !needsProcessRequest;
+        
+        __block BOOL budgetReplyReceived = NO;
+        __block BOOL processReplyReceived = NO;
+        
+        __block BOOL budgetReplySuccess = NO;
+        __block BOOL processReplySuccess = NO;
+        
+        dispatch_group_t requestGroup = dispatch_group_create();
+        
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            
+            if ([self->_mainWindowRequestIdentifier isEqual:requestIdentifier]) {
+            
+                self->_mainWindowRequestIdentifier = nil;
+                
+                // we treat a remaining budget of -1 as an error
+                [self buildAlertWithExpirationInterval:-1
+                                  remainingAdminBudget:-1
+                                requiredProcessRunning:NO
+                ];
+            }
+        });
+        
+        if (needsBudgetRequest) { dispatch_group_enter(requestGroup); }
+        if (needsProcessRequest) { dispatch_group_enter(requestGroup); }
+        
+        dispatch_group_notify(requestGroup, dispatch_get_main_queue(), ^{
+
+            if ([self->_mainWindowRequestIdentifier isEqual:requestIdentifier]) {
+                
+                self->_mainWindowRequestIdentifier = nil;
+                
+                if (
+                    (needsBudgetRequest && !budgetReplySuccess) ||
+                    (needsProcessRequest && !processReplySuccess)
+                    ) {
+                    
+                    [self buildAlertWithExpirationInterval:-1
+                                      remainingAdminBudget:-1
+                                    requiredProcessRunning:NO
+                     ];
+    
+                } else {
+                    
+                    [self buildAlertWithExpirationInterval:(needsBudgetRequest && remainingBudget < expirationInterval) ? remainingBudget : expirationInterval
+                                      remainingAdminBudget:remainingBudget
+                                    requiredProcessRunning:requiredProcessRunning
+                    ];
+                }
+            }
+        });
+        
+        if (needsBudgetRequest) {
+                        
+            [[_privilegesApp currentUser] remainingAdminBudgetWithReply:^(NSInteger budget, BOOL success) {
+                
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    if (!budgetReplyReceived) {
+                        
+                        budgetReplyReceived = YES;
+                        budgetReplySuccess = success;
+                        remainingBudget = budget;
+                        
+                        dispatch_group_leave(requestGroup);
+                    }
+                });
+            }];
+        }
+        
+        if (needsProcessRequest) {
+                        
+            [[_privilegesApp currentUser] requiredProcessIsRunningWithReply:^(BOOL isRunning, BOOL success) {
+               
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    
+                    if (!processReplyReceived) {
+                        
+                        processReplyReceived = YES;
+                        processReplySuccess = success;
+                        requiredProcessRunning = isRunning;
+                        
+                        dispatch_group_leave(requestGroup);
+                    }
+                });
+            }];
+        }
+        
+    } else {
+        
+        _mainWindowRequestIdentifier = nil;
+        
+        [self buildAlertWithExpirationInterval:expirationInterval
+                          remainingAdminBudget:0
+                        requiredProcessRunning:YES
+        ];
+    }
+}
+
+- (void)buildAlertWithExpirationInterval:(NSInteger)expirationInterval
+                    remainingAdminBudget:(NSInteger)remainingAdminBudget
+                  requiredProcessRunning:(BOOL)requiredProcessRunning
 {
     // hide all other windows (only if VoiceOver is disabled)
     if ([_privilegesApp hideOtherWindows] &&
@@ -145,9 +321,17 @@ extern void CoreDockSendNotification(CFStringRef, void*);
 #pragma mark - Build dialog
     
     BOOL hasAdminRights = [[_privilegesApp currentUser] hasAdminPrivileges];
+    BOOL reasonRequired = [_privilegesApp reasonRequired];
     __block BOOL renewAdminPrivileges = NO;
     
+    if (_eventMonitor) {
+
+        [NSEvent removeMonitor:_eventMonitor];
+        _eventMonitor = nil;
+    }
+    
     _alert = [[NSAlert alloc] init];
+    _accessoryController = nil;
     
     // don't run this as root
     if (getuid() == 0) {
@@ -178,15 +362,39 @@ extern void CoreDockSendNotification(CFStringRef, void*);
         [_alert addButtonWithTitle:NSLocalizedString(@"okButton", nil)];
         [_alert setAlertStyle:NSAlertStyleCritical];
         
-    } else {
+    } else if (remainingAdminBudget == -1) {
         
+        [_alert setMessageText:NSLocalizedString(@"agentErrorDialogTitle", nil)];
+        [_alert addButtonWithTitle:NSLocalizedString(@"okButton", nil)];
+        [_alert setAlertStyle:NSAlertStyleCritical];
+    
+    }  else if ([[_privilegesApp currentUser] hasExpiredAdminBudget] && !hasAdminRights) {
+                
+        NSString *budgetTimeString = [MTPrivileges stringForDuration:[_privilegesApp adminBudget]
+                                                           localized:YES
+                                                        naturalScale:NO
+        ];
+        [_alert setMessageText:NSLocalizedString(@"budgetExpiredDialogTitle", nil)];
+        [_alert setInformativeText:[NSString localizedStringWithFormat:NSLocalizedString(@"budgetExpiredDialogMessage", nil), budgetTimeString]];
+        [_alert addButtonWithTitle:NSLocalizedString(@"okButton", nil)];
+        [_alert setAlertStyle:NSAlertStyleCritical];
+        
+    }  else if (!requiredProcessRunning && !hasAdminRights) {
+                
+        [_alert setMessageText:NSLocalizedString(@"requiredProcessDialogTitle", nil)];
+        [_alert setInformativeText:NSLocalizedString(@"requiredProcessDialogMessage", nil)];
+        [_alert addButtonWithTitle:NSLocalizedString(@"okButton", nil)];
+        [_alert setAlertStyle:NSAlertStyleCritical];
+        
+    } else {
+                
         if (hasAdminRights) {
             
             [_alert setMessageText:NSLocalizedString(@"privilegesDialogRemoveTitle", nil)];
             [_alert setInformativeText:NSLocalizedString(@"privilegesDialogRemoveMessage", nil)];
             NSButton *removeButton = [_alert addButtonWithTitle:NSLocalizedString(@"removeButton", nil)];
             
-            if ([_privilegesApp privilegeRenewalAllowed] && [_privilegesApp expirationInterval] > 0 && ![[_privilegesApp currentUser] hasUnexpectedPrivilegeState]) {
+            if ([_privilegesApp privilegeRenewalAllowed] && expirationInterval > 0 && ![[_privilegesApp currentUser] hasUnexpectedPrivilegeState] && requiredProcessRunning) {
                 
                 _eventMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskFlagsChanged
                                                                       handler:^NSEvent *(NSEvent *event) {
@@ -194,7 +402,7 @@ extern void CoreDockSendNotification(CFStringRef, void*);
                     if ([event modifierFlags] & NSEventModifierFlagOption) {
                         
                         [self->_alert setMessageText:NSLocalizedString(@"privilegesDialogRenewTitle", nil)];
-                        [self->_alert setInformativeText:[NSString localizedStringWithFormat:NSLocalizedString(@"privilegesDialogRenewMessage", nil), [MTPrivileges stringForDuration:[self->_privilegesApp expirationInterval]
+                        [self->_alert setInformativeText:[NSString localizedStringWithFormat:NSLocalizedString(@"privilegesDialogRenewMessage", nil), [MTPrivileges stringForDuration:expirationInterval
                                                                                                                                                                             localized:YES
                                                                                                                                                                          naturalScale:NO
                                                                                                                                                       ]
@@ -220,7 +428,7 @@ extern void CoreDockSendNotification(CFStringRef, void*);
         } else {
             
             // check for policy
-            if (![_privilegesApp policyAccepted]) {
+            if (![[_privilegesApp currentUser] policyAccepted]) {
                 
                 NSStoryboard *storyboard = [NSStoryboard storyboardWithName:@"Main" bundle:nil];
                 NSWindowController *policyWindowController = [storyboard instantiateControllerWithIdentifier:@"corp.sap.Privileges.PolicyController"];
@@ -230,16 +438,28 @@ extern void CoreDockSendNotification(CFStringRef, void*);
                 if (response != NSModalResponseContinue) { [NSApp terminate:self]; }
             }
             
-            NSString *autoRemoveText = @"";
+            NSMutableString *autoRemoveText = [[NSMutableString alloc] init];
             
-            if ([_privilegesApp expirationInterval] > 0) {
+            if (expirationInterval > 0) {
                 
-                autoRemoveText = [NSString localizedStringWithFormat:NSLocalizedString(@"privilegesDialogRequestTimeoutMessage", nil), [MTPrivileges stringForDuration:[_privilegesApp expirationInterval]
-                                                                                                                                                             localized:YES
-                                                                                                                                                          naturalScale:NO
+                [autoRemoveText appendString:@" "];
+                [autoRemoveText appendString:[NSString localizedStringWithFormat:NSLocalizedString(@"privilegesDialogRequestTimeoutMessage", nil), [MTPrivileges stringForDuration:expirationInterval
+                                                                                                                                                                         localized:YES
+                                                                                                                                                                      naturalScale:NO
                                                                                                                                        ]
+                                             ]
                 ];
-                autoRemoveText = [@" " stringByAppendingString:autoRemoveText];
+                
+                if (remainingAdminBudget > 0) {
+                    
+                    [autoRemoveText appendString:@"\n\n"];
+                    [autoRemoveText appendString:[NSString localizedStringWithFormat:NSLocalizedString(@"privilegesDialogRemainingBudgetMessage", nil), [MTPrivileges stringForDuration:remainingAdminBudget
+                                                                                                                                                                              localized:YES
+                                                                                                                                                                           naturalScale:NO
+                                                                                                                                           ]
+                                                 ]
+                    ];
+                }
             }
             
             [_alert setMessageText:NSLocalizedString(@"privilegesDialogRequestTitle", nil)];
@@ -282,7 +502,7 @@ extern void CoreDockSendNotification(CFStringRef, void*);
             
             if (subclass) { object_setClass(requestButton, subclass); }
             
-            if ([_privilegesApp reasonRequired]) {
+            if (reasonRequired) {
                 
                 // load the nib file
                 _accessoryController = [[MTReasonAccessoryController alloc] initWithNibName:@"MTReasonAccessory" bundle:nil];
@@ -370,8 +590,11 @@ extern void CoreDockSendNotification(CFStringRef, void*);
     // creates a transparent parent window and displays our alert as a sheet.
     [_alert setIcon:[NSApp applicationIconImage]];
     
-    [_alert beginSheetModalForWindow:transparentDummyWindow
-                   completionHandler:^(NSModalResponse returnCode) {
+    NSAlert *alert = _alert;
+    MTReasonAccessoryController *accessoryController = _accessoryController;
+    
+    [alert beginSheetModalForWindow:transparentDummyWindow
+                  completionHandler:^(NSModalResponse returnCode) {
 
         // remove the event monitor
         if (self->_eventMonitor) {
@@ -380,151 +603,167 @@ extern void CoreDockSendNotification(CFStringRef, void*);
             self->_eventMonitor = nil;
         }
         
-        // remove the privilege observer
-        if (returnCode != NSModalResponseStop && returnCode != NSModalResponseAbort) {
-
-            [[NSDistributedNotificationCenter defaultCenter] removeObserver:self->_privilegesObserver];
-            self->_privilegesObserver = nil;
-        }
+        [transparentDummyWindow close];
         
-        if ([self->_alert alertStyle] == NSAlertStyleInformational) {
+        // programatically closed
+        if (returnCode == NSModalResponseStop || returnCode == NSModalResponseAbort) {
             
-            if (returnCode == NSAlertFirstButtonReturn) {
-              
-#pragma mark - Remove admin rights
+            if (self->_rebuildMainWindowAfterSheetCloses) {
                 
-                // remove privileges if the user is admin…
-                if (hasAdminRights && !renewAdminPrivileges) {
-                    
-                    [[self->_privilegesApp currentUser] revokeAdminPrivilegesWithCompletionHandler:^(BOOL success) {
-                        
-                        dispatch_async(dispatch_get_main_queue(), ^{
-                            [NSApp terminate:self];
-                        });
-                    }];
-                    
-                // …otherwise, check if we can grant admin privileges
-                } else {
-                    
-#pragma mark - Authentication
-                    
-                    NSBlockOperation *authOperation = [[NSBlockOperation alloc] init];
-                    [authOperation addExecutionBlock:^{
-                        
-                        if (([self->_privilegesApp authenticationRequired] && !renewAdminPrivileges) ||
-                            ([self->_privilegesApp authenticationRequired] && renewAdminPrivileges && [self->_privilegesApp renewalFollowsAuthSetting])) {
-                            
-                            dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
-                            self->_authSuccess = NO;
-                            
-                            dispatch_async(dispatch_get_main_queue(), ^{
-                                
-                                [[self->_privilegesApp currentUser] authenticateWithCompletionHandler:^(BOOL success, NSError *error) {
-                                    
-                                    self->_authSuccess = success;
-                                    dispatch_semaphore_signal(semaphore);
-                                }];
-                            });
-                            
-                            dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
-                            
-                        } else {
-                            
-                            self->_authSuccess = YES;
-                        }
-                    }];
-            
-#pragma mark - Grant admin rights
-                    
-                    NSBlockOperation *adminOperation = [[NSBlockOperation alloc] init];
-                    [adminOperation addExecutionBlock:^{
-                        
-                        if (self->_authSuccess) {
-                            
-                            dispatch_async(dispatch_get_main_queue(), ^{
-                                
-                                if (renewAdminPrivileges) {
-                                    
-                                    [[self->_privilegesApp currentUser] renewAdminPrivilegesWithCompletionHandler:^(BOOL success) {
-                                      
-                                        dispatch_async(dispatch_get_main_queue(), ^{
-                                            [NSApp terminate:self];
-                                        });
-                                    }];
-                                    
-                                } else {
-                                    
-                                    NSString *reason = nil;
-                                    
-                                    if ([self->_privilegesApp reasonRequired]) {
-                                        
-                                        reason = ([[self->_accessoryController reasonTextField] isEnabled]) ?
-                                        [[self->_accessoryController reasonTextField] stringValue] :
-                                        [[[self->_accessoryController predefinedReasonsButton] selectedItem] title];
-                                    }
-                                    
-                                    [[self->_privilegesApp currentUser] requestAdminPrivilegesWithReason:reason
-                                                                                       completionHandler:^(BOOL success) {
-                                        
-                                        dispatch_async(dispatch_get_main_queue(), ^{
-                                            [NSApp terminate:self];
-                                        });
-                                    }];
-                                }
-                            });
-                            
-                        } else {
-                            
-                            dispatch_async(dispatch_get_main_queue(), ^{
-                                [NSApp terminate:self];
-                            });
-                        }
-                    }];
-                    
-                    [adminOperation addDependency:authOperation];
-                    [self->_operationQueue addOperations:[NSArray arrayWithObjects:authOperation, adminOperation, nil]
-                                       waitUntilFinished:NO
-                    ];
-                }
-      
-            } else if (returnCode == NSAlertSecondButtonReturn && ![self->_privilegesApp hideSettingsButton]) {
-                
-                [self showSettingsWindow];
-                
-            } else if (returnCode != NSModalResponseStop && returnCode != NSModalResponseAbort) {
-                
-                [NSApp terminate:self];
+                self->_rebuildMainWindowAfterSheetCloses = NO;
+                [self showMainWindow];
             }
             
         } else {
             
-            [NSApp terminate:self];
+            if ([alert alertStyle] == NSAlertStyleInformational) {
+                
+                if (returnCode == NSAlertFirstButtonReturn) {
+                    
+                    // remove our observers
+                    [[NSDistributedNotificationCenter defaultCenter] removeObserver:self->_configurationObserver];
+                    self->_configurationObserver = nil;
+
+                    [[NSDistributedNotificationCenter defaultCenter] removeObserver:self->_privilegesObserver];
+                    self->_privilegesObserver = nil;
+
+                    [[NSDistributedNotificationCenter defaultCenter] removeObserver:self->_processObserver];
+                    self->_processObserver = nil;
+                    
+#pragma mark - Remove admin rights
+                    
+                    // remove privileges if the user is admin…
+                    if (hasAdminRights && !renewAdminPrivileges) {
+                        
+                        [[self->_privilegesApp currentUser] revokeAdminPrivilegesWithCompletionHandler:^(BOOL success) {
+                            
+                            dispatch_async(dispatch_get_main_queue(), ^{
+                                [NSApp terminate:self];
+                            });
+                        }];
+                        
+                        // …otherwise, check if we can grant admin privileges
+                    } else {
+                        
+#pragma mark - Authentication
+                        
+                        NSBlockOperation *authOperation = [[NSBlockOperation alloc] init];
+                        [authOperation addExecutionBlock:^{
+                            
+                            if (([self->_privilegesApp authenticationRequired] && !renewAdminPrivileges) ||
+                                ([self->_privilegesApp authenticationRequired] && renewAdminPrivileges && [self->_privilegesApp renewalFollowsAuthSetting])) {
+                                
+                                dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
+                                self->_authSuccess = NO;
+                                
+                                dispatch_async(dispatch_get_main_queue(), ^{
+                                    
+                                    [[self->_privilegesApp currentUser] authenticateWithCompletionHandler:^(BOOL success, NSError *error) {
+                                        
+                                        self->_authSuccess = success;
+                                        dispatch_semaphore_signal(semaphore);
+                                    }];
+                                });
+                                
+                                dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
+                                
+                            } else {
+                                
+                                self->_authSuccess = YES;
+                            }
+                        }];
+                        
+#pragma mark - Grant admin rights
+                        
+                        NSBlockOperation *adminOperation = [[NSBlockOperation alloc] init];
+                        [adminOperation addExecutionBlock:^{
+                            
+                            if (self->_authSuccess) {
+                                
+                                dispatch_async(dispatch_get_main_queue(), ^{
+                                    
+                                    if (renewAdminPrivileges) {
+                                        
+                                        [[self->_privilegesApp currentUser] renewAdminPrivilegesWithCompletionHandler:^(BOOL success) {
+                                            
+                                            dispatch_async(dispatch_get_main_queue(), ^{
+                                                [NSApp terminate:self];
+                                            });
+                                        }];
+                                        
+                                    } else {
+                                        
+                                        NSString *reason = nil;
+                                        
+                                        if (reasonRequired) {
+                                            
+                                            reason = ([[accessoryController reasonTextField] isEnabled]) ?
+                                            [[accessoryController reasonTextField] stringValue] :
+                                            [[[accessoryController predefinedReasonsButton] selectedItem] title];
+                                        }
+                                        
+                                        [[self->_privilegesApp currentUser] requestAdminPrivilegesWithReason:reason
+                                                                                           completionHandler:^(BOOL success) {
+                                            
+                                            dispatch_async(dispatch_get_main_queue(), ^{
+                                                [NSApp terminate:self];
+                                            });
+                                        }];
+                                    }
+                                });
+                                
+                            } else {
+                                
+                                dispatch_async(dispatch_get_main_queue(), ^{
+                                    [NSApp terminate:self];
+                                });
+                            }
+                        }];
+                        
+                        [adminOperation addDependency:authOperation];
+                        [self->_operationQueue addOperations:[NSArray arrayWithObjects:authOperation, adminOperation, nil]
+                                           waitUntilFinished:NO
+                        ];
+                    }
+                    
+                } else if (returnCode == NSAlertSecondButtonReturn &&
+                           ![self->_privilegesApp hideSettingsButton]) {
+                    
+                    [self showSettingsWindow];
+                    
+                } else {
+                    
+                    [NSApp terminate:self];
+                }
+                
+            } else {
+                
+                [NSApp terminate:self];
+            }
         }
-        
-        [transparentDummyWindow close];
     }];
     
     // make sure the text field or popup button is selected for environments
     // where a reason is required. Otherwise make sure nothing is selected.
-    if ([_alert accessoryView]) {
+    if ([alert accessoryView]) {
         
-        if (![[self->_accessoryController reasonTextField] isHidden]) {
+        if (![[accessoryController reasonTextField] isHidden]) {
             
             dispatch_async(dispatch_get_main_queue(), ^{
-                [[self->_alert window] makeFirstResponder:[self->_accessoryController reasonTextField]];
+                [[alert window] makeFirstResponder:[accessoryController reasonTextField]];
             });
             
-        } else if (![[self->_accessoryController predefinedReasonsButton] isHidden]) {
+        } else if (![[accessoryController predefinedReasonsButton] isHidden]) {
             
             dispatch_async(dispatch_get_main_queue(), ^{
-                [[self->_alert window] makeFirstResponder:[self->_accessoryController predefinedReasonsButton]];
+                [[alert window] makeFirstResponder:[accessoryController predefinedReasonsButton]];
             });
         }
         
     } else {
         
         dispatch_async(dispatch_get_main_queue(), ^{
-            [[self->_alert window] makeFirstResponder:nil];
+            [[alert window] makeFirstResponder:nil];
         });
     }
 }
@@ -556,13 +795,25 @@ extern void CoreDockSendNotification(CFStringRef, void*);
     [updateChecker launch];
 }
 
+- (IBAction)terminateApp:(id)sender
+{
+    if ([[_alert window] sheetParent]) { [NSApp endSheet:[_alert window]]; }
+    [NSApp terminate:self];
+}
+
 - (void)showSettingsWindow
 {
+    _mainWindowRequestIdentifier = nil;
+    _settingsWindowIsOpen = YES;
+    
     if (![[[NSProcessInfo processInfo] arguments] containsObject:@"--showSettings"] &&
         [[NSUserDefaults standardUserDefaults] boolForKey:kMTDefaultsUnhideOtherWindowsKey]) {
         CoreDockSendNotification(CFSTR("com.apple.expose.front.awake"), NULL);
         [[NSUserDefaults standardUserDefaults] removeObjectForKey:kMTDefaultsUnhideOtherWindowsKey];
     }
+    
+    //  just for sure ;-)
+    if ([[_alert window] sheetParent]) { [NSApp endSheet:[_alert window]]; }
     
     [_settingsWindowController showWindow:nil];
     [[_settingsWindowController window] makeKeyAndOrderFront:nil];
@@ -583,6 +834,8 @@ extern void CoreDockSendNotification(CFStringRef, void*);
     
     dispatch_async(dispatch_get_main_queue(), ^{
         
+        self->_settingsWindowIsOpen = NO;
+        
         if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--showSettings"]) {
             
             [NSApp terminate:self];
@@ -592,7 +845,6 @@ extern void CoreDockSendNotification(CFStringRef, void*);
             [self showMainWindow];
         }
     });
-    
 }
 
 #pragma mark - NSTextFieldDelegate
@@ -666,8 +918,20 @@ extern void CoreDockSendNotification(CFStringRef, void*);
 
 - (void)applicationWillTerminate:(NSNotification *)aNotification
 {
-    [[NSDistributedNotificationCenter defaultCenter] removeObserver:_configurationObserver];
-    _configurationObserver = nil;
+    if (_configurationObserver) {
+        [[NSDistributedNotificationCenter defaultCenter] removeObserver:_configurationObserver];
+        _configurationObserver = nil;
+    }
+    
+    if (_privilegesObserver) {
+        [[NSDistributedNotificationCenter defaultCenter] removeObserver:_privilegesObserver];
+        _privilegesObserver = nil;
+    }
+    
+    if (_processObserver) {
+        [[NSDistributedNotificationCenter defaultCenter] removeObserver:_processObserver];
+        _processObserver = nil;
+    }
     
     // unhide the other applications if needed
     if ([[NSUserDefaults standardUserDefaults] boolForKey:kMTDefaultsUnhideOtherWindowsKey]) {

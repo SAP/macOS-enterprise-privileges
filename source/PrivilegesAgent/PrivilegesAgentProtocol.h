@@ -80,4 +80,21 @@
 */
 - (void)isExecutableFileAtURL:(NSURL*)url reply:(void(^)(BOOL isExecutable))reply;
 
+/*!
+ @method        remainingBudgetWithReply:
+ @abstract      Get the current user's administrator remaining admin budget.
+ @param         reply The reply block to call when the request is complete.
+ @discussion    Returns the number of minutes remaining or -1 if no admin budget is set.
+*/
+- (void)remainingBudgetWithReply:(void(^)(NSInteger remainingBudget))reply;
+
+/*!
+ @method        requiredProcessRunningWithReply:
+ @abstract      Get whether at least one required process is running.
+ @param         reply The reply block to call when the request is complete.
+ @discussion    Returns YES if at least one of the processes returned by @c requiredProcessPaths is running, or if no required processes
+                are configured. Otherwise, returns NO.
+*/
+- (void)requiredProcessRunningWithReply:(void(^)(BOOL isRunning))reply;
+
 @end

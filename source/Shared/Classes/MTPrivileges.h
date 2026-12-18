@@ -474,18 +474,25 @@
 - (NSAttributedString*)policyBanner;
 
 /*!
- @method        policyAccepted
- @abstract      Get whether the user accepted the usage policy.
- @discussion    Returns YES if the user has accepted the policy or if no policy exists, otherwise returns NO.
+ @method        policyBannerShowAlways
+ @abstract      Get whether the usage policy is shown whenever a user requests admin rights (instead only for the first time).
+ @discussion    Returns YES if the policy is always shown, otherwise returns NO.
  */
-- (BOOL)policyAccepted;
+- (BOOL)policyBannerShowAlways;
 
 /*!
- @method        setPolicyAccepted:
- @abstract      Set whether the user accepted the usage policy.
- @param         accepted A boolean indicating if the user accepted the policy (YES) or not (NO).
+ @method        adminBudget
+ @abstract      Get the maximum number of minutes (per day) a user can have admin privileges.
+ @discussion    Returns the configured number of minutes or 0, if no maximum has been configured or the configured maximum is invalid.
  */
-- (void)setPolicyAccepted:(BOOL)accepted;
+- (NSUInteger)adminBudget;
+
+/*!
+ @method        requiredProcessPaths
+ @abstract      Get the paths to the processes that are required to obtain and use admin privileges.
+ @discussion    Returns an NSArray object containing the paths. If not configured, it returns nil.
+ */
+- (NSArray*)requiredProcessPaths;
 
 /*!
  @method        stringForDuration:localized:naturalScale:

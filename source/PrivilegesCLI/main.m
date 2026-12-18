@@ -22,6 +22,9 @@
 #import "MTHelperConnection.h"
 #import "Constants.h"
 #import <OSLog/OSLog.h>
+#import <errno.h>
+#import <stdlib.h>
+#import <string.h>
 
 @interface Main : NSObject
 @property (nonatomic, strong, readwrite) MTSystemExtension *systemExtension;
@@ -255,6 +258,39 @@
                     
                     [self writeConsole:[NSString stringWithFormat:@"User %@ has standard user privileges", [[privilegesApp currentUser] userName]]];
                 }
+                
+                NSUInteger adminBudget = [privilegesApp adminBudget];
+                
+                if (adminBudget > 0) {
+
+                    dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
+                    
+                    [[privilegesApp currentUser] remainingAdminBudgetWithReply:^(NSInteger remainingBudget, BOOL success) {
+                        
+                        NSString *budgetTimeString = [MTPrivileges stringForDuration:adminBudget
+                                                                           localized:NO
+                                                                        naturalScale:NO
+                        ];
+                        
+                        if (remainingBudget > 0) {
+                            
+                            NSString *remainingTimeString = [MTPrivileges stringForDuration:remainingBudget
+                                                                                  localized:NO
+                                                                               naturalScale:NO
+                            ];
+                            
+                            [self writeConsole:[NSString stringWithFormat:@"The user's daily admin budget is %@, with %@ remaining", budgetTimeString, remainingTimeString]];
+                            
+                        } else {
+                            
+                            [self writeConsole:[NSString stringWithFormat:@"The user's daily admin budget of %@ has been used up", budgetTimeString]];
+                        }
+                        
+                        dispatch_semaphore_signal(semaphore);
+                    }];
+                    
+                    dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
+                }
             }
 
 #pragma mark - Argument "--version"
@@ -371,19 +407,33 @@
 
             if (!privilegesApp) {
                 
-                [self writeConsole:@"Failed to get current console user. Unable to continue"];
+                [self writeConsole:@"Failed to get current console user. Unable to continue."];
                 exitCode = 5;
                             
             } else {
             
                 if ([[privilegesApp currentUser] useIsRestricted]) {
                     
-                    [self writeConsole:@"You cannot use this application to change your privileges because your administrator has restricted the use of this application"];
+                    [self writeConsole:@"You cannot use this application to change your privileges because your administrator has restricted the use of this application."];
                     
                     if ([[privilegesApp enforcedPrivilegeType] isEqualToString:kMTEnforcedPrivilegeTypeAdmin]) {
-                        [self writeConsole:[NSString stringWithFormat:@"Administrator privileges have been assigned by your administrator"]];
+                        [self writeConsole:[NSString stringWithFormat:@"Administrator privileges have been assigned by your administrator."]];
                     } else if ([[privilegesApp enforcedPrivilegeType] isEqualToString:kMTEnforcedPrivilegeTypeUser]) {
-                        [self writeConsole:[NSString stringWithFormat:@"Standard user privileges have been assigned by your administrator"]];
+                        [self writeConsole:[NSString stringWithFormat:@"Standard user privileges have been assigned by your administrator."]];
+                    }
+                    
+                } else if ([appArguments requestPrivileges] && [[privilegesApp currentUser] hasExpiredAdminBudget]) {
+                    
+                    [self writeConsole:@"Administrator privileges cannot be granted because your admin budget has been used up. Please try again tomorrow."];
+                    
+                } else if ([appArguments requestPrivileges] && ![[privilegesApp currentUser] requiredProcessIsRunning]) {
+                    
+                    NSArray *processPaths = [privilegesApp requiredProcessPaths];
+                    
+                    if ([processPaths count] == 1) {
+                        [self writeConsole:[NSString stringWithFormat:@"Administrator privileges cannot be granted because your administrator requires the following\nprocess to be running:\n\n%@\n", [[privilegesApp requiredProcessPaths] componentsJoinedByString:@"\n"]]];
+                    } else {
+                        [self writeConsole:[NSString stringWithFormat:@"Administrator privileges cannot be granted because your administrator requires at least one of the\nfollowing processes to be running:\n\n%@\n", [[privilegesApp requiredProcessPaths] componentsJoinedByString:@"\n"]]];
                     }
                     
                 } else {
@@ -402,7 +452,7 @@
                         
                         if (requestAdminPrivileges) {
                             
-                            if (![privilegesApp policyAccepted]) {
+                            if (![[privilegesApp currentUser] policyAccepted]) {
                                 
                                 [self writeConsole:@"Before using this application to request administrator privileges,\nyour administrator requires you to accept the usage policy. To do so,\nplease run the Privileges application and accept the policy.\n"];
                                 return 8;
@@ -415,11 +465,130 @@
                                 
                                 NSInteger minReasonLength = [privilegesApp reasonMinLength];
                                 NSInteger maxReasonLength = [privilegesApp reasonMaxLength];
+                                NSArray *predefinedReasons = [privilegesApp predefinedReasons];
+                                BOOL predefinedOnly = [privilegesApp useStrictPredefinedReasons];
                                 NSString *reasonText = [appArguments requestReason];
                                 
-                                if (reasonText) {
+                                NSMutableArray *finalReasons = [[NSMutableArray alloc] init];
+                                NSString *languageCode = [[NSLocale currentLocale] languageCode];
+                                                                                                            
+                                for (id reasonObject in predefinedReasons) {
                                     
-                                    if ([privilegesApp checkReasonString:[privilegesApp cleanedReasonStringWithString:reasonText]]) {
+                                    if ([reasonObject isKindOfClass:[NSDictionary class]]) {
+                                        
+                                        NSDictionary *aReason = (NSDictionary*)reasonObject;
+                                        id localizedReasonObject = [aReason objectForKey:languageCode];
+                                        
+                                        if (!localizedReasonObject) { localizedReasonObject = [aReason objectForKey:@"default"]; }
+                                        if (!localizedReasonObject) { localizedReasonObject = [aReason objectForKey:@"en"]; }
+                                        
+                                        if ([localizedReasonObject isKindOfClass:[NSString class]] &&
+                                            [(NSString*)localizedReasonObject length] > 0) {
+                                            
+                                            [finalReasons addObject:(NSString*)localizedReasonObject];
+                                        }
+                                    }
+                                }
+                                
+                                if (predefinedOnly && [finalReasons count] == 0) {
+                                        
+                                    os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: No valid predefined reasons are configured");
+                                }
+                                
+                                BOOL shouldSelectPredefinedReason = ([finalReasons count] > 0 && (predefinedOnly || [reasonText length] == 0));
+                                        
+                                if (shouldSelectPredefinedReason) {
+                                    
+                                    printf("\n");
+                                    
+                                    for (NSUInteger i = 0; i < [finalReasons count]; i++) {
+                                        
+                                        NSString *localizedReasonString = finalReasons[i];
+                                        printf("%lu: %s\n", (unsigned long)(i + 1), [localizedReasonString UTF8String]);
+                                    }
+                                    
+                                    NSUInteger otherSelection = 0;
+                                    
+                                    if (!predefinedOnly) {
+                                        
+                                        otherSelection = [finalReasons count] + 1;
+                                        printf("%lu: Other…\n", (unsigned long)otherSelection);
+                                    }
+                                    
+                                    char input[32];
+                                    NSInteger selectedReasonIndex = NSNotFound;
+                                    BOOL selectedOtherReason = NO;
+                                    
+                                    while (selectedReasonIndex == NSNotFound && !selectedOtherReason) {
+                                        
+                                        printf("\nPlease select the reason you need to be elevated to administer this computer: ");
+                                        
+                                        if (fgets(input, sizeof(input), stdin) != NULL) {
+                                            
+                                            char *newline = strchr(input, '\n');
+                                            
+                                            if (newline == NULL && !feof(stdin)) {
+                                                
+                                                int character = 0;
+                                                
+                                                while ((character = getchar()) != '\n' && character != EOF) {}
+                                                
+                                                [self writeConsole:@"Invalid selection!"];
+                                                continue;
+                                            }
+                                            
+                                            if (newline) { *newline = '\0'; }
+                                            
+                                            char *endptr = NULL;
+                                            errno = 0;
+                                            long selection = strtol(input, &endptr, 10);
+                                            NSUInteger maximumSelection = [finalReasons count] + ((predefinedOnly) ? 0 : 1);
+                                            
+                                            if (errno == ERANGE ||
+                                                endptr == input ||
+                                                *endptr != '\0' ||
+                                                selection < 1 ||
+                                                selection > (long)maximumSelection) {
+                                                
+                                                [self writeConsole:@"Invalid selection!"];
+                                                continue;
+                                            }
+                                            
+                                            if (!predefinedOnly && selection == (long)otherSelection) {
+                                                
+                                                selectedOtherReason = YES;
+                                                
+                                            } else {
+                                                
+                                                selectedReasonIndex = selection - 1;
+                                            }
+                                            
+                                        } else {
+                                            
+                                            [self writeConsole:@"No reason selection was provided."];
+                                            exitCode = 4;
+                                            break;
+                                        }
+                                    }
+                                    
+                                    if (exitCode == 0 && selectedReasonIndex != NSNotFound) {
+                                        
+                                        privilegesReason = [finalReasons objectAtIndex:selectedReasonIndex];
+                                        printf("\n");
+                                    }
+                                }
+                                
+                                if (exitCode == 0 && !privilegesReason && [reasonText length] > 0) {
+                                        
+                                    reasonText = [privilegesApp cleanedReasonStringWithString:reasonText];
+                                    
+                                    if ([reasonText length] > maxReasonLength) {
+                                        
+                                        reasonText = [reasonText substringToIndex:maxReasonLength];
+                                        [self writeConsole:@"The provided reason exceeds the maximum allowed length and will be truncated."];
+                                    }
+                                    
+                                    if ([privilegesApp checkReasonString:reasonText]) {
                                         
                                         privilegesReason = reasonText;
                                         
@@ -428,24 +597,53 @@
                                         [self writeConsole:@"The provided reason does not match the requirements!"];
                                         exitCode = 4;
                                     }
+                                }
                                     
-                                } else {
+                                if (exitCode == 0 && !privilegesReason) {
                                     
                                     while (!privilegesReason) {
                                         
-                                        NSMutableData *zeroedData = [NSMutableData dataWithCapacity:maxReasonLength];
-                                        const void *bufferBytes = [zeroedData bytes];
-                                        char *buffer = (char*)bufferBytes;
-                                        char *reason = NULL;
+                                        NSMutableData *inputData = [[NSMutableData alloc] init];
+                                        char buffer[1024];
                                         
-                                        printf("Please enter the reason you need administrator privileges (at least %ld characters): ", (long)minReasonLength);
-                                        reason = fgets(buffer, (int)maxReasonLength, stdin);
+                                        printf("Please enter the reason you need administrator privileges (%ld-%ld characters): ", (long)minReasonLength, (long)maxReasonLength);
                                         
-                                        reasonText = [NSString stringWithUTF8String:reason];
+                                        while (fgets(buffer, sizeof(buffer), stdin) != NULL) {
+                                                
+                                            [inputData appendBytes:buffer length:strlen(buffer)];
+                                            if (strchr(buffer, '\n') != NULL) { break; }
+                                        }
                                         
-                                        if ([privilegesApp checkReasonString:[privilegesApp cleanedReasonStringWithString:reasonText]]) {
+                                        if ([inputData length] == 0) {
+                                            
+                                            [self writeConsole:@"The provided reason does not match the requirements!"];
+                                            exitCode = 4;
+                                            break;
+                                        }
+                                        
+                                        NSString *inputReason = [[NSString alloc] initWithData:inputData
+                                                                                      encoding:NSUTF8StringEncoding
+                                        ];
+                                        
+                                        if (!inputReason) {
+                                            
+                                            [self writeConsole:@"The provided reason does not match the requirements!"];
+                                            continue;
+                                        }
+                                        
+                                        inputReason = [inputReason stringByTrimmingCharactersInSet:[NSCharacterSet newlineCharacterSet]];
+                                        reasonText = [privilegesApp cleanedReasonStringWithString:inputReason];
+                                        
+                                        if ([reasonText length] > maxReasonLength) {
+                                            
+                                            reasonText = [reasonText substringToIndex:maxReasonLength];
+                                            [self writeConsole:@"The provided reason exceeds the maximum allowed length and will be truncated."];
+                                        }
+                                        
+                                        if (reasonText != nil && [privilegesApp checkReasonString:reasonText]) {
                                             
                                             privilegesReason = reasonText;
+                                            printf("\n");
                                             
                                         } else {
                                             
@@ -465,7 +663,7 @@
                                 
                                 if ([privilegesApp biometricAuthenticationRequired] && ![privilegesApp allowCLIBiometricAuthentication]) {
                                     
-                                    [self writeConsole:@"Biometric authentication is required but has not been enabled for PrivilegesCLI"];
+                                    [self writeConsole:@"Biometric authentication is required but has not been enabled for PrivilegesCLI."];
                                     exitCode = 1;
                                     
                                 } else {
@@ -495,7 +693,9 @@
                                                 char *password = getpass("Please enter your account password: ");
                                                 NSString *userPassword = [NSString stringWithUTF8String:password];
                                                 
-                                                if ([userPassword length] > 0 && [MTIdentity verifyPassword:userPassword forUser:[[privilegesApp currentUser] userName]]) {
+                                                if ([userPassword length] > 0 && [MTIdentity verifyPassword:userPassword
+                                                                                                    forUser:[[privilegesApp currentUser] userName]
+                                                                                                      error:nil]) {
                                                     
                                                     authSuccess = YES;
                                                     
@@ -528,7 +728,7 @@
                                         
                                         if (success) {
                                             
-                                            [self writeConsole:[NSString stringWithFormat:@"Administrator privileges have been renewed and will expire in %@", [MTPrivileges stringForDuration:[privilegesApp expirationInterval]
+                                            [self writeConsole:[NSString stringWithFormat:@"Administrator privileges have been renewed and will expire in %@.", [MTPrivileges stringForDuration:[privilegesApp expirationInterval]
                                                                                                                                                                                      localized:NO
                                                                                                                                                                                   naturalScale:NO
                                                                                                                                                                ]

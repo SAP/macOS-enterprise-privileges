@@ -49,7 +49,7 @@
 - (IBAction)acceptPolicy:(id)sender
 {
     [NSApp stopModalWithCode:NSModalResponseContinue];
-    [_privilegesApp setPolicyAccepted:YES];
+    [[_privilegesApp currentUser] setPolicyAccepted:YES];
 }
 
 @end

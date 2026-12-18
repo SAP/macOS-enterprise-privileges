@@ -59,6 +59,13 @@
     return customData;
 }
 
+- (NSDictionary*)webhookAdditionalHeaderFields
+{
+    NSDictionary *headerFields = [_remoteLoggingConfiguration objectForKey:kMTDefaultsRemoteLoggingWebhookHeaderFieldsKey];
+    
+    return headerFields;
+}
+
 - (MTSyslogOptions*)syslogOptions
 {
     MTSyslogOptions *options = [[MTSyslogOptions alloc] initWithDictionary:[_remoteLoggingConfiguration objectForKey:kMTDefaultsRemoteLoggingSyslogOptionsKey]];

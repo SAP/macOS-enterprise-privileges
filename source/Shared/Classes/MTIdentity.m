@@ -77,7 +77,7 @@
     
     if (errorMsg != nil && error != nil) {
         NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:errorMsg, NSLocalizedDescriptionKey, nil];
-        *error = [NSError errorWithDomain:[[NSBundle mainBundle] bundleIdentifier] code:100 userInfo:errorDetail];
+        *error = [NSError errorWithDomain:kMTErrorDomain code:100 userInfo:errorDetail];
     }
     
     return isMember;
@@ -104,7 +104,7 @@
     
     if (errorMsg != nil && error != nil) {
         NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:errorMsg, NSLocalizedDescriptionKey, nil];
-        *error = [NSError errorWithDomain:[[NSBundle mainBundle] bundleIdentifier] code:100 userInfo:errorDetail];
+        *error = [NSError errorWithDomain:kMTErrorDomain code:100 userInfo:errorDetail];
     }
     
     return isMember;
@@ -138,7 +138,7 @@
                 } else if (completionHandler && fallbackType != MTBiometricsFallbackTypeDefault) {
                     
                     NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"Biometric authentication not configured", NSLocalizedDescriptionKey, nil];
-                    error = [NSError errorWithDomain:[[NSBundle mainBundle] bundleIdentifier] code:130 userInfo:errorDetail];
+                    error = [NSError errorWithDomain:kMTErrorDomain code:130 userInfo:errorDetail];
                 }
                 
             // if biometric authentication is not supported and the fallback type is
@@ -146,7 +146,7 @@
             } else if (completionHandler && fallbackType == MTBiometricsFallbackTypeNone) {
                 
                 NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"Biometric authentication unavailable", NSLocalizedDescriptionKey, nil];
-                error = [NSError errorWithDomain:[[NSBundle mainBundle] bundleIdentifier] code:140 userInfo:errorDetail];
+                error = [NSError errorWithDomain:kMTErrorDomain code:140 userInfo:errorDetail];
             }
         }
         
@@ -174,7 +174,7 @@
     } else {
         
         NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"No authentication reason provided", NSLocalizedDescriptionKey, nil];
-        error = [NSError errorWithDomain:[[NSBundle mainBundle] bundleIdentifier] code:150 userInfo:errorDetail];
+        error = [NSError errorWithDomain:kMTErrorDomain code:150 userInfo:errorDetail];
         
         if (completionHandler) { completionHandler(NO, error); }
     }
@@ -256,26 +256,95 @@
     }
 }
 
-+ (BOOL)verifyPassword:(NSString*)userPassword forUser:(NSString*)userName
++ (BOOL)verifyPassword:(NSString*)userPassword forUser:(NSString*)userName error:(NSError**)error
 {
     BOOL success = NO;
     
-    if (userName && userPassword) {
+    if ([userName length] == 0) {
         
-        ODNode *searchNode = [ODNode nodeWithSession:[ODSession defaultSession] type:kODNodeTypeAuthentication error:nil];
+        if (error) {
+            
+            NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"No user name was provided for password verification", NSLocalizedDescriptionKey, nil];
+            *error = [NSError errorWithDomain:kMTErrorDomain code:200 userInfo:errorDetail];
+        }
+    
+    } else if ([userPassword length] == 0) {
+        
+        if (error) {
+            
+            NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"No password was provided for verification", NSLocalizedDescriptionKey, nil];
+            *error = [NSError errorWithDomain:kMTErrorDomain code:201 userInfo:errorDetail];
+        }
+        
+    } else {
+        
+        NSError *lookupError = nil;
+        
+        ODNode *searchNode = [ODNode nodeWithSession:[ODSession defaultSession]
+                                                type:kODNodeTypeAuthentication
+                                               error:&lookupError
+        ];
         
         if (searchNode) {
             
             ODRecord *userRecord = [searchNode recordWithRecordType:kODRecordTypeUsers
                                                                name:userName
                                                          attributes:nil
-                                                              error:nil
+                                                              error:&lookupError
             ];
             
-            if (userRecord) { success = [userRecord verifyPassword:userPassword error:nil]; }
+            if (userRecord) {
+                
+                success = [userRecord verifyPassword:userPassword
+                                               error:&lookupError
+                ];
+                
+                if (!success && error) {
+                    
+                    if (lookupError) {
+                        
+                        *error = lookupError;
+                        
+                    } else {
+                        
+                        NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"Password verification or authentication-policy evaluation failed without further details", NSLocalizedDescriptionKey, nil];
+                        *error = [NSError errorWithDomain:kMTErrorDomain code:204 userInfo:errorDetail];
+                    }
+                }
+            
+            } else {
+                
+                if (error) {
+                    
+                    if (lookupError) {
+                        
+                        *error = lookupError;
+                        
+                    } else {
+                        
+                        NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"Unable to locate the user for password verification", NSLocalizedDescriptionKey, nil];
+                        *error = [NSError errorWithDomain:kMTErrorDomain code:203 userInfo:errorDetail];
+                    }
+                }
+            }
+            
+        } else {
+            
+            if (error) {
+                
+                if (lookupError) {
+                    
+                    *error = lookupError;
+                    
+                } else {
+                    
+                    NSDictionary *errorDetail = [NSDictionary dictionaryWithObjectsAndKeys:@"Unable to open the authentication search node", NSLocalizedDescriptionKey, nil];
+                    *error = [NSError errorWithDomain:kMTErrorDomain code:202 userInfo:errorDetail];
+                }
+            }
         }
     }
-    
+
     return success;
 }
 

@@ -22,6 +22,7 @@
 
 @interface MTSettingsPrivilegesController ()
 @property (retain) id configurationObserver;
+@property (retain) id timeLeftObserver;
 @property (nonatomic, strong, readwrite) MTPrivileges *privilegesApp;
 @property (nonatomic, strong, readwrite) NSString *configuredByProfileLabel;
 
@@ -30,6 +31,7 @@
 @property (weak) IBOutlet NSButton *privilegeRenewalButton;
 @property (weak) IBOutlet NSButton *removeAtLoginButton;
 @property (weak) IBOutlet NSButton *actionAfterGrantOnlyButton;
+@property (weak) IBOutlet NSTextField *budgetText;
 @end
 
 @implementation MTSettingsPrivilegesController
@@ -59,6 +61,9 @@
     // set the initial state of the "Run only if administrator privileges have been granted" checkbox
     [self setActionAfterGrantOnlyCheckbox];
     
+    // make sure the budget text is correct
+    [self setBudgetText];
+    
     self.configuredByProfileLabel = NSLocalizedString(@"configuredByProfileLabel", nil);
     
     _configurationObserver = [[NSDistributedNotificationCenter defaultCenter] addObserverForName:kMTNotificationNameConfigDidChange
@@ -79,12 +84,13 @@
                                       kMTDefaultsPostChangeExecutablePathKey,
                                       kMTDefaultsPostChangeActionOnGrantOnlyKey,
                                       kMTDefaultsAllowPrivilegeRenewalKey,
+                                      kMTDefaultsAdminBudgetKey,
                                       nil
             ];
             
             if (changedKey && [keysToObserve containsObject:changedKey]) {
                 
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                dispatch_async(dispatch_get_main_queue(), ^{
 
                     if ([changedKey isEqualToString:kMTDefaultsExpirationIntervalKey] ||
                         [changedKey isEqualToString:kMTDefaultsExpirationIntervalMaxKey]) {
@@ -112,10 +118,23 @@
                     } else if ([changedKey isEqualToString:kMTDefaultsAllowPrivilegeRenewalKey]) {
                         
                         [self setPrivilegeRenewalCheckbox];
+                        
+                    } else if ([changedKey isEqualToString:kMTDefaultsAdminBudgetKey]) {
+                        
+                        [self setBudgetText];
                     }
                 });
             }
         }
+    }];
+    
+    _timeLeftObserver = [[NSDistributedNotificationCenter defaultCenter] addObserverForName:kMTNotificationNameExpirationTimeLeft
+                                                                                     object:nil
+                                                                                      queue:nil
+                                                                                 usingBlock:^(NSNotification *notification) {
+
+        // make sure the budget text is correct
+        [self setBudgetText];
     }];
 }
 
@@ -211,10 +230,56 @@
     [self didChangeValueForKey:@"execAfterGrantOnlyIsForced"];
 }
 
+- (void)setBudgetText
+{    
+    NSInteger adminBudget = [_privilegesApp adminBudget];
+    
+    if (adminBudget > 0) {
+        
+        NSString *budgetTimeString = [MTPrivileges stringForDuration:adminBudget
+                                                           localized:YES
+                                                        naturalScale:NO
+        ];
+        
+        NSMutableString *budgetString = [[NSMutableString alloc] initWithString:[NSString localizedStringWithFormat:NSLocalizedString(@"settingsBudgetText", nil), budgetTimeString]];
+        
+        [budgetString appendString:@" "];
+        
+        [[_privilegesApp currentUser] remainingAdminBudgetWithReply:^(NSInteger remainingBudget, BOOL success) {
+            
+            if (remainingBudget > 0) {
+                
+                NSString *remainingTimeString = [MTPrivileges stringForDuration:remainingBudget
+                                                                      localized:YES
+                                                                   naturalScale:NO
+                ];
+                
+                [budgetString appendString:[NSString localizedStringWithFormat:NSLocalizedString(@"settingsRemainingBudgetText", nil), remainingTimeString]];
+                
+            } else if (remainingBudget == 0) {
+                
+                [budgetString appendString:NSLocalizedString(@"settingsNoBudgetText", nil)];
+            }
+            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                
+                [self->_budgetText setStringValue:budgetString];
+                [self->_budgetText setHidden:NO];
+            });
+        }];
+        
+    } else {
+        
+        [_budgetText setHidden:YES];
+    }
+}
+
 - (void)dealloc
 {
     [[NSDistributedNotificationCenter defaultCenter] removeObserver:_configurationObserver];
+    [[NSDistributedNotificationCenter defaultCenter] removeObserver:_timeLeftObserver];
     _configurationObserver = nil;
+    _timeLeftObserver = nil;
 }
 
 #pragma mark - Bindings

@@ -16,12 +16,14 @@
 */
 
 #import <EndpointSecurity/EndpointSecurity.h>
+#import <Security/Security.h>
 #import <Cocoa/Cocoa.h>
 #import <os/log.h>
 #import <uuid/uuid.h>
 #import <OpenDirectory/OpenDirectory.h>
 #import <bsm/libbsm.h>
 #import <unistd.h>
+#import <fcntl.h>
 #import "MTPrivilegesExtension.h"
 #import "Constants.h"
 
@@ -36,6 +38,7 @@ typedef struct {
 } PrivilegesESClients;
 
 static NSString *lastODEventFingerprint = nil;
+static NSString *extensionTeamIdentifier = nil;
 static PrivilegesESClients endpointSecurityClients = { NULL, NULL, NULL };
 
 @implementation Main
@@ -470,6 +473,297 @@ static NSString *PrivilegesChangeLogJSONString(NSString *memberName, es_od_recor
     return PrivilegesLogJSONString(privInfo, esfInfo);
 }
 
+#pragma mark - AdminBudget
+
+static NSString *CurrentProcessTeamIdentifier(void)
+{
+    NSString *teamIdentifier = nil;
+    SecCodeRef codeRef = NULL;
+    
+    OSStatus result = SecCodeCopySelf(kSecCSDefaultFlags, &codeRef);
+    
+    if (result != errSecSuccess) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to copy own code object: %d", result);
+        return nil;
+    }
+    
+    CFDictionaryRef signingInfo = NULL;
+    result = SecCodeCopySigningInformation(codeRef, kSecCSSigningInformation, &signingInfo);
+    
+    if (result != errSecSuccess) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to copy own signing information: %d", result);
+        CFRelease(codeRef);
+        return nil;
+    }
+    
+    CFTypeRef teamIdentifierValue = CFDictionaryGetValue(signingInfo, kSecCodeInfoTeamIdentifier);
+    
+    if (teamIdentifierValue != NULL && CFGetTypeID(teamIdentifierValue) == CFStringGetTypeID()) {
+        teamIdentifier = [(__bridge NSString *)teamIdentifierValue copy];
+    }
+    
+    if ([teamIdentifier length] == 0) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to determine own team identifier");
+    }
+    
+    CFRelease(signingInfo);
+    CFRelease(codeRef);
+    
+    return teamIdentifier;
+}
+
+static NSArray<NSString*> *ProtectedBudgetStatePathsForLocalUsers(void)
+{
+    NSMutableArray<NSString *> *protectedPreferencePaths = [[NSMutableArray alloc] init];
+    NSMutableSet<NSString *> *seenPaths = [[NSMutableSet alloc] init];
+    NSError *error = nil;
+    
+    ODNode *node = [ODNode nodeWithSession:[ODSession defaultSession]
+                                      type:kODNodeTypeLocalNodes
+                                     error:&error
+    ];
+    
+    if (!node) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to create local OD node: %{public}@", error);
+        return protectedPreferencePaths;
+    }
+    
+    ODQuery *query = [ODQuery queryWithNode:node
+                             forRecordTypes:kODRecordTypeUsers
+                                  attribute:nil
+                                  matchType:kODMatchAny
+                                queryValues:nil
+                           returnAttributes:@[
+                               kODAttributeTypeRecordName,
+                               kODAttributeTypeUniqueID,
+                               kODAttributeTypeNFSHomeDirectory,
+                               kODAttributeTypeUserShell,
+                               @"dsAttrTypeNative:IsHidden"
+                           ]
+                             maximumResults:0
+                                      error:&error
+    ];
+    
+    if (!query) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to create OD user query: %{public}@", error);
+        return protectedPreferencePaths;
+    }
+    
+    NSArray *records = [query resultsAllowingPartial:NO error:&error];
+    
+    if (!records) {
+        os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to query local users: %{public}@", error);
+        return protectedPreferencePaths;
+    }
+    
+    NSArray<NSString *> *ignoredHomeDirectories = @[
+        @"/var/empty",
+        @"/private/var/empty",
+        @"/dev/null"
+    ];
+    
+    for (ODRecord *record in records) {
+        
+        NSError *recordError = nil;
+        
+        NSArray *recordNames = [record valuesForAttribute:kODAttributeTypeRecordName
+                                                    error:&recordError
+        ];
+        
+        if (recordError) {
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to read user record name from OD record: %{public}@", recordError);
+            continue;
+        }
+        
+        NSString *recordName = [recordNames firstObject];
+        
+        if (![recordName isKindOfClass:[NSString class]] ||
+            [recordName length] == 0 ||
+            [recordName hasPrefix:@"_"]) {
+            
+            continue;
+        }
+        
+        recordError = nil;
+        NSArray *uniqueIDs = [record valuesForAttribute:kODAttributeTypeUniqueID
+                                                  error:&recordError
+        ];
+        
+        if (recordError) {
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to read unique id for user %{public}@: %{public}@", recordName, recordError);
+            continue;
+        }
+        
+        NSString *uniqueIDString = [uniqueIDs firstObject];
+        NSInteger uniqueID = [uniqueIDString integerValue];
+        
+        // just process visible local user accounts
+        if (uniqueID < 501) { continue; }
+        
+        recordError = nil;
+        NSArray *hiddenValues = [record valuesForAttribute:@"dsAttrTypeNative:IsHidden"
+                                                     error:&recordError
+        ];
+        
+        NSString *hiddenValue = [hiddenValues firstObject];
+        
+        if ([hiddenValue isKindOfClass:[NSString class]] &&
+            [hiddenValue integerValue] == 1) {
+            
+            continue;
+        }
+        
+        recordError = nil;
+        NSArray *homeDirectories = [record valuesForAttribute:kODAttributeTypeNFSHomeDirectory
+                                                        error:&recordError
+        ];
+        
+        if (recordError) {
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to read home directory for user %{public}@: %{public}@", recordName, recordError);
+            continue;
+        }
+        
+        NSString *homeDirectory = [homeDirectories firstObject];
+        
+        if (![homeDirectory isKindOfClass:[NSString class]] ||
+            [homeDirectory length] == 0 ||
+            ![homeDirectory isAbsolutePath]) {
+            
+            continue;
+        }
+        
+        homeDirectory = [homeDirectory stringByStandardizingPath];
+        
+        if ([ignoredHomeDirectories containsObject:homeDirectory]) {
+            continue;
+        }
+        
+        NSString *preferencePath = [homeDirectory stringByAppendingPathComponent:kMTAdminBudgetStateFilePathSuffix];
+        
+        if (![seenPaths containsObject:preferencePath]) {
+            
+            [protectedPreferencePaths addObject:preferencePath];
+            [seenPaths addObject:preferencePath];
+            
+            os_log(OS_LOG_DEFAULT, "SAPCorp: Protecting admin budget file: %{public}@", preferencePath);
+        }
+    }
+    
+    return protectedPreferencePaths;
+}
+
+static BOOL IsPrivilegesAgentProcess(const es_process_t *process)
+{
+    BOOL isAgent = NO;
+    
+    if (process != NULL && [extensionTeamIdentifier length] > 0) {
+        
+        NSString *signingID = NSStringFromESStringToken(process->signing_id);
+        
+        if ([signingID isEqualToString:kMTAgentBundleIdentifier]) {
+            
+            NSString *teamID = NSStringFromESStringToken(process->team_id);
+            
+            if ([teamID length] > 0) {
+                
+                isAgent = ([teamID isEqualToString:extensionTeamIdentifier]);
+            }
+        }
+    }
+    
+    return isAgent;
+}
+
+static BOOL IsPathInAdminBudgetStateDirectory(NSString *path)
+{
+    BOOL isBudgetStatePath = NO;
+    
+    if ([path length] > 0) {
+        
+        NSString *standardizedPath = [path stringByStandardizingPath];
+        isBudgetStatePath = [[standardizedPath stringByDeletingLastPathComponent] hasSuffix:@"/Library/Application Support/corp.sap.privileges"];
+    }
+    
+    return isBudgetStatePath;
+}
+
+static NSString *CreateEventPath(const es_event_create_t *createEvent)
+{
+    NSString *path = nil;
+    
+    if (createEvent != NULL) {
+        
+        switch (createEvent->destination_type) {
+                
+            case ES_DESTINATION_TYPE_EXISTING_FILE:
+                path = NSStringFromESStringToken(createEvent->destination.existing_file->path);
+                break;
+                
+            case ES_DESTINATION_TYPE_NEW_PATH: {
+                
+                NSString *itemName = NSStringFromESStringToken(createEvent->destination.new_path.filename);
+                NSString *directoryPath = NSStringFromESStringToken(createEvent->destination.new_path.dir->path);
+                
+                if ([directoryPath length] > 0 && [itemName length] > 0) {
+                    path = [directoryPath stringByAppendingPathComponent:itemName];
+                }
+                
+                break;
+            }
+        }
+    }
+
+    return path;
+}
+
+static NSString *RenameDestinationPath(const es_event_rename_t *renameEvent)
+{
+    NSString *destinationPath = nil;
+
+    if (renameEvent != NULL) {
+        
+        switch (renameEvent->destination_type) {
+                
+            case ES_DESTINATION_TYPE_EXISTING_FILE:
+                destinationPath = NSStringFromESStringToken(renameEvent->destination.existing_file->path);
+                break;
+                
+            case ES_DESTINATION_TYPE_NEW_PATH: {
+                
+                NSString *itemName = NSStringFromESStringToken(renameEvent->destination.new_path.filename);
+                NSString *directoryPath = NSStringFromESStringToken(renameEvent->destination.new_path.dir->path);
+                
+                if ([directoryPath length] > 0 && [itemName length] > 0) {
+                    
+                    destinationPath = [directoryPath stringByAppendingPathComponent:itemName];
+                }
+                
+                break;
+            }
+        }
+    }
+
+    return destinationPath;
+}
+
+static NSString *LinkDestinationPath(const es_event_link_t *linkEvent)
+{
+    NSString *destinationPath = nil;
+    
+    if (linkEvent != NULL) {
+        
+        NSString *itemName = NSStringFromESStringToken(linkEvent->target_filename);
+        NSString *directoryPath = NSStringFromESStringToken(linkEvent->target_dir->path);
+        
+        if ([directoryPath length] > 0 && [itemName length] > 0) {
+            
+            destinationPath = [directoryPath stringByAppendingPathComponent:itemName];
+        }
+    }
+
+    return destinationPath;
+}
+
 # pragma mark - Event handlers
 
 static void handle_unlink_events(es_client_t *client, const es_message_t *message)
@@ -477,7 +771,13 @@ static void handle_unlink_events(es_client_t *client, const es_message_t *messag
     NSString *itemPath = NSStringFromESStringToken(message->event.unlink.target->path);
     NSString *jsonString = ProcessLogJSONString(@"DELETE", itemPath, message->process);
    
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "SAPCorp: Prevented deletion of protected item: %{public}@", itemPath);
+    os_log_with_type(
+                     ExtensionLog(),
+                     OS_LOG_TYPE_DEFAULT,
+                     "SAPCorp: Prevented deletion of protected item: %{public}@",
+                     itemPath
+                     );
+    
     os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
     
     es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
@@ -485,13 +785,32 @@ static void handle_unlink_events(es_client_t *client, const es_message_t *messag
 
 static void handle_rename_events(es_client_t *client, const es_message_t *message)
 {
-    NSString *itemPath = NSStringFromESStringToken(message->event.rename.source->path);
-    NSString *jsonString = ProcessLogJSONString(@"RENAME", itemPath, message->process);
-   
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "SAPCorp: Prevented renaming of protected item: %{public}@", itemPath);
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
-    
-    es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
+    es_event_rename_t renameEvent = message->event.rename;
+
+    NSString *sourcePath = NSStringFromESStringToken(renameEvent.source->path);
+    NSString *destinationPath = RenameDestinationPath(&renameEvent);
+
+    if ((IsPathInAdminBudgetStateDirectory(sourcePath) || IsPathInAdminBudgetStateDirectory(destinationPath)) &&
+        IsPrivilegesAgentProcess(message->process)) {
+
+        es_respond_auth_result(client, message, ES_AUTH_RESULT_ALLOW, false);
+
+    } else {
+        
+        NSString *itemPath = ([sourcePath length] > 0) ? sourcePath : destinationPath;
+        NSString *jsonString = ProcessLogJSONString(@"RENAME", itemPath, message->process);
+        
+        os_log_with_type(
+                         ExtensionLog(),
+                         OS_LOG_TYPE_DEFAULT,
+                         "SAPCorp: Prevented renaming of protected item: %{public}@",
+                         itemPath
+                         );
+        
+        os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
+        
+        es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
+    }
 }
 
 static void handle_clone_events(es_client_t *client, const es_message_t *message)
@@ -499,7 +818,13 @@ static void handle_clone_events(es_client_t *client, const es_message_t *message
     NSString *itemPath = NSStringFromESStringToken(message->event.clone.source->path);
     NSString *jsonString = ProcessLogJSONString(@"CLONE", itemPath, message->process);
    
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "SAPCorp: Prevented cloning of protected item: %{public}@", itemPath);
+    os_log_with_type(
+                     ExtensionLog(),
+                     OS_LOG_TYPE_DEFAULT,
+                     "SAPCorp: Prevented cloning of protected item: %{public}@",
+                     itemPath
+                     );
+    
     os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
     
     es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
@@ -509,15 +834,28 @@ static void handle_create_events(es_client_t *client, const es_message_t *messag
 {
     es_event_create_t createEvent = message->event.create;
     
-    NSString *itemName = NSStringFromESStringToken(createEvent.destination.new_path.filename);
-    NSString *destinationPath = NSStringFromESStringToken(createEvent.destination.existing_file->path);
-    NSString *subject = [destinationPath stringByAppendingPathComponent:itemName];
-    NSString *jsonString = ProcessLogJSONString(@"CREATE", subject, message->process);
-   
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "SAPCorp: Prevented creation of item: %{public}@", subject);
-    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
-    
-    es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
+    NSString *subject = CreateEventPath(&createEvent);
+
+    if (IsPathInAdminBudgetStateDirectory(subject) &&
+        IsPrivilegesAgentProcess(message->process)) {
+
+        es_respond_auth_result(client, message, ES_AUTH_RESULT_ALLOW, false);
+
+    } else {
+        
+        NSString *jsonString = ProcessLogJSONString(@"CREATE", subject, message->process);
+        
+        os_log_with_type(
+                         ExtensionLog(),
+                         OS_LOG_TYPE_DEFAULT,
+                         "SAPCorp: Prevented creation of item: %{public}@",
+                         subject
+                         );
+        
+        os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
+        
+        es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
+    }
 }
 
 static void handle_exec_events(es_client_t *client, const es_message_t *message)
@@ -565,7 +903,13 @@ static void handle_exec_events(es_client_t *client, const es_message_t *message)
                     NSString *protectedPlist = [filteredArray firstObject];
                     NSString *jsonString = ProcessLogJSONString(@"EXEC", protectedPlist, execEvent.target);
                     
-                    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "SAPCorp: Prevented unloading of protected launchd plist: %{public}@", protectedPlist);
+                    os_log_with_type(
+                                     ExtensionLog(),
+                                     OS_LOG_TYPE_DEFAULT,
+                                     "SAPCorp: Prevented unloading of protected launchd plist: %{public}@",
+                                     protectedPlist
+                                     );
+                    
                     os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
                     
                     authResult = ES_AUTH_RESULT_DENY;
@@ -575,6 +919,79 @@ static void handle_exec_events(es_client_t *client, const es_message_t *message)
     }
 
     es_respond_auth_result(client, message, authResult, false);
+}
+
+static void handle_open_events(es_client_t *client, const es_message_t *message)
+{
+    es_event_open_t openEvent = message->event.open;
+    NSString *itemPath = NSStringFromESStringToken(openEvent.file->path);
+    
+    BOOL opensForWriting = ((openEvent.fflag & FWRITE) == FWRITE ||
+                            (openEvent.fflag & O_TRUNC) == O_TRUNC ||
+                            (openEvent.fflag & O_APPEND) == O_APPEND);
+    
+    if (!opensForWriting) {
+        es_respond_flags_result(client, message, openEvent.fflag, false);
+        return;
+    }
+    
+    NSString *jsonString = ProcessLogJSONString(@"WRITE", itemPath, message->process);
+    
+    os_log_with_type(
+                     ExtensionLog(),
+                     OS_LOG_TYPE_DEFAULT,
+                     "SAPCorp: Prevented modification of protected item: %{public}@",
+                     itemPath
+                     );
+    
+    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
+    
+    es_respond_flags_result(client, message, 0, false);
+}
+
+static void handle_truncate_events(es_client_t *client, const es_message_t *message)
+{
+    NSString *itemPath = NSStringFromESStringToken(message->event.truncate.target->path);
+    NSString *jsonString = ProcessLogJSONString(@"TRUNCATE", itemPath, message->process);
+   
+    os_log_with_type(
+                     ExtensionLog(),
+                     OS_LOG_TYPE_DEFAULT,
+                     "SAPCorp: Prevented truncation of protected item: %{public}@",
+                     itemPath
+                     );
+    
+    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
+    
+    es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
+}
+
+static void handle_link_events(es_client_t *client, const es_message_t *message)
+{
+    es_event_link_t linkEvent = message->event.link;
+
+    NSString *sourcePath = NSStringFromESStringToken(linkEvent.source->path);
+    NSString *destinationPath = LinkDestinationPath(&linkEvent);
+
+    NSString *subject = sourcePath;
+
+    if ([destinationPath length] > 0) {
+        
+        subject = [NSString stringWithFormat:@"%@ -> %@", sourcePath, destinationPath];
+    }
+
+    NSString *jsonString = ProcessLogJSONString(@"LINK", subject, message->process);
+
+    os_log_with_type(
+                     ExtensionLog(),
+                     OS_LOG_TYPE_DEFAULT,
+                     "SAPCorp: Prevented hard link creation to protected item: %{public}@",
+                     subject
+                     );
+
+    os_log_with_type(ExtensionLog(), OS_LOG_TYPE_DEFAULT, "%{public}@", jsonString);
+
+    es_respond_auth_result(client, message, ES_AUTH_RESULT_DENY, false);
 }
 
 static void handle_group_events(es_client_t *client, const es_message_t *message)
@@ -652,8 +1069,17 @@ static void handle_auth_event(es_client_t *client, const es_message_t *message, 
 {
     if (isPaused) {
         
-        es_respond_auth_result(client, message, ES_AUTH_RESULT_ALLOW, false);
-        
+        if (message->event_type == ES_EVENT_TYPE_AUTH_OPEN) {
+            
+            // AUTH_OPEN must be answered with es_respond_flags_result().
+            // Returning the requested flags means: allow the open as requested.
+            es_respond_flags_result(client, message, message->event.open.fflag, false);
+            
+        } else {
+            
+            es_respond_auth_result(client, message, ES_AUTH_RESULT_ALLOW, false);
+        }
+                
     } else {
         
         switch (message->event_type) {
@@ -676,6 +1102,18 @@ static void handle_auth_event(es_client_t *client, const es_message_t *message, 
                 
             case ES_EVENT_TYPE_AUTH_EXEC:
                 handle_exec_events(client, message);
+                break;
+                
+            case ES_EVENT_TYPE_AUTH_OPEN:
+                handle_open_events(client, message);
+                break;
+                
+            case ES_EVENT_TYPE_AUTH_TRUNCATE:
+                handle_truncate_events(client, message);
+                break;
+                
+            case ES_EVENT_TYPE_AUTH_LINK:
+                handle_link_events(client, message);
                 break;
                 
             default:
@@ -709,22 +1147,27 @@ static BOOL InitializeFileClient(PrivilegesESClients *clients, MTPrivilegesExten
     
     if (clients != NULL && privilegesExtension != nil) {
         
-        success = CreateEndpointSecurityClient(&clients->fileClient, @"file events", ^(es_client_t *client, const es_message_t *message) {
+        NSString *eventLabel = @"file events";
+        
+        success = CreateEndpointSecurityClient(&clients->fileClient, eventLabel, ^(es_client_t *client, const es_message_t *message) {
             handle_auth_event(client, message, [privilegesExtension isPaused]);
         });
         
         if (success) {
             
-            NSArray *protectedPaths = [NSArray arrayWithObjects:
-                                       @"/Applications/Privileges.app",
-                                       @"/Library/LaunchDaemons/corp.sap.privileges.daemon.plist",
-                                       @"/Library/LaunchDaemons/corp.sap.privileges.helper.plist",
-                                       @"/Library/LaunchDaemons/corp.sap.privileges.watcher.plist",
-                                       @"/Library/LaunchAgents/corp.sap.privileges.agent.plist",
-                                       nil
+            NSMutableArray *protectedPaths = [NSMutableArray arrayWithObjects:
+                                              @"/Applications/Privileges.app",
+                                              @"/Library/LaunchDaemons/corp.sap.privileges.daemon.plist",
+                                              @"/Library/LaunchDaemons/corp.sap.privileges.helper.plist",
+                                              @"/Library/LaunchDaemons/corp.sap.privileges.watcher.plist",
+                                              @"/Library/LaunchAgents/corp.sap.privileges.agent.plist",
+                                              nil
             ];
             
-            success = ConfigureInvertedTargetPathMuting(clients->fileClient, protectedPaths, @"file events");
+            // add the agent plist for all user accounts
+            [protectedPaths addObjectsFromArray:ProtectedBudgetStatePathsForLocalUsers()];
+            
+            success = ConfigureInvertedTargetPathMuting(clients->fileClient, protectedPaths, eventLabel);
         }
         
         if (success) {
@@ -733,14 +1176,17 @@ static BOOL InitializeFileClient(PrivilegesESClients *clients, MTPrivilegesExten
                 ES_EVENT_TYPE_AUTH_CLONE,
                 ES_EVENT_TYPE_AUTH_CREATE,
                 ES_EVENT_TYPE_AUTH_RENAME,
-                ES_EVENT_TYPE_AUTH_UNLINK
+                ES_EVENT_TYPE_AUTH_UNLINK,
+                ES_EVENT_TYPE_AUTH_OPEN,
+                ES_EVENT_TYPE_AUTH_TRUNCATE,
+                ES_EVENT_TYPE_AUTH_LINK
             };
             
             success = SubscribeEndpointSecurityClient(
                                                       clients->fileClient,
                                                       fileEvents,
                                                       sizeof(fileEvents) / sizeof(fileEvents[0]),
-                                                      @"file events"
+                                                      eventLabel
                                                       );
         }
     }
@@ -754,14 +1200,16 @@ static BOOL InitializeExecClient(PrivilegesESClients *clients, MTPrivilegesExten
     
     if (clients != NULL && privilegesExtension != nil) {
         
-        success = CreateEndpointSecurityClient(&clients->execClient, @"exec events", ^(es_client_t *client, const es_message_t *message) {
+        NSString *eventLabel = @"exec events";
+        
+        success = CreateEndpointSecurityClient(&clients->execClient, eventLabel, ^(es_client_t *client, const es_message_t *message) {
             handle_auth_event(client, message, [privilegesExtension isPaused]);
         });
         
         if (success) {
             
             NSArray *protectedExecPaths = [NSArray arrayWithObject:@"/bin/launchctl"];
-            success = ConfigureInvertedTargetPathMuting(clients->execClient, protectedExecPaths, @"exec events");
+            success = ConfigureInvertedTargetPathMuting(clients->execClient, protectedExecPaths, eventLabel);
         }
         
         if (success) {
@@ -774,7 +1222,7 @@ static BOOL InitializeExecClient(PrivilegesESClients *clients, MTPrivilegesExten
                                                       clients->execClient,
                                                       execEvents,
                                                       sizeof(execEvents) / sizeof(execEvents[0]),
-                                                      @"exec events"
+                                                      eventLabel
                                                       );
         }
     }
@@ -789,7 +1237,9 @@ static BOOL InitializeUserClient(PrivilegesESClients *clients, MTPrivilegesExten
     
     if (clients != NULL && privilegesExtension != nil) {
         
-        success = CreateEndpointSecurityClient(&clients->userClient, @"user/group events", ^(es_client_t *client, const es_message_t *message) {
+        NSString *eventLabel = @"user/group events";
+        
+        success = CreateEndpointSecurityClient(&clients->userClient, eventLabel, ^(es_client_t *client, const es_message_t *message) {
             handle_user_event(client, message, [privilegesExtension isPaused]);
         });
         
@@ -804,7 +1254,7 @@ static BOOL InitializeUserClient(PrivilegesESClients *clients, MTPrivilegesExten
                                                       clients->userClient,
                                                       userEvents,
                                                       sizeof(userEvents) / sizeof(userEvents[0]),
-                                                      @"user/group events"
+                                                      eventLabel
                                                       );
         }
     }
@@ -846,6 +1296,13 @@ int main(int argc, char *argv[])
     os_log(OS_LOG_DEFAULT, "SAPCorp: Starting");
     
     @autoreleasepool {
+        
+        extensionTeamIdentifier = CurrentProcessTeamIdentifier();
+            
+        if ([extensionTeamIdentifier length] == 0) {
+           
+            os_log_error(OS_LOG_DEFAULT, "SAPCorp: Unable to determine extension team identifier. PrivilegesAgent-specific file exceptions will not be allowed.");
+        }
         
         Main *m = [[Main alloc] init];
         m.privilegesExtension = [[MTPrivilegesExtension alloc] init];

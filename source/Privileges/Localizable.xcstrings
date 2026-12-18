@@ -1,6 +1,756 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "agentErrorDialogTitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنك فتح هذا التطبيق لأن وكيل Privileges لا يعمل."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не можете да отворите това приложение, защото агентът на Privileges не работи."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pots obrir aquesta app perquè l’agent de Privileges no està en execució."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuto aplikaci nemůžete otevřít, protože agent Privileges není spuštěný."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ikke åbne denne app, fordi Privileges-agenten ikke kører."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst dieses Programm nicht öffnen, weil der Privileges-Agent nicht läuft."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι δυνατό το άνοιγμα της εφαρμογής, επειδή ο agent του Privileges δεν εκτελείται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t open this application because the Privileges agent is not running."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t open this application because the Privileges agent is not running."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t open this application because the Privileges agent is not running."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedes abrir esta aplicación porque el agente de Privileges no está en ejecución."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedes abrir esta aplicación porque el agente de Privileges no está en ejecución."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et voi avata appia, koska Privileges-agentti ei ole käynnissä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir cette application, car l’agent Privileges n’est pas en cours d’exécution."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir cette application, car l’agent Privileges n’est pas en cours d’exécution."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן לפתוח יישום זה מפני שהסוכן של Privileges אינו פועל."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस एप्लिकेशन को खोल नहीं सकते क्योंकि Privileges एजेंट चल नहीं रहा है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne možete otvoriti ovu aplikaciju jer agent Privileges nije pokrenut."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezt az appot nem nyithatja meg, mert a Privileges ügynöke nem fut."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak dapat membuka aplikasi ini karena agen Privileges tidak berjalan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi aprire questa applicazione perché l’agente di Privileges non è in esecuzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privilegesエージェントが実行されていないため、このアプリケーションは開けません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privileges 에이전트가 실행 중이 아니므로 이 앱을 열 수 없습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak boleh membuka aplikasi ini kerana ejen Privileges tidak berjalan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ikke åpne denne appen fordi Privileges-agenten ikke kjører."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt deze app niet openen omdat de Privileges-agent niet actief is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie możesz otworzyć tej aplikacji, ponieważ agent Privileges nie jest uruchomiony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não pode abrir este aplicativo porque o agente do Privileges não está em execução."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível abrir esta aplicação porque o agente do Privileges não está em execução."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu puteți deschide această aplicație deoarece agentul Privileges nu rulează."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удается открыть эту программу, поскольку агент Privileges не запущен."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túto aplikáciu nemôžete otvoriť, pretože agent Privileges nie je spustený."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te aplikacije ne morete odpreti, ker agent Privileges ni zagnan."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen går inte att öppna eftersom Privileges-agenten inte körs."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณไม่สามารถเปิดแอปพลิเคชันนี้ได้ เนื่องจากเอเจนต์ Privileges ไม่ได้ทำงานอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privileges aracısı çalışmadığı için bu uygulamayı açamazsınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю програму відкрити неможливо, оскільки агент Privileges не запущено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không thể mở ứng dụng này vì tác nhân Privileges không chạy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您无法打开此应用程序，因为 Privileges 代理未运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您無法開啟此應用程式，因為 Privileges 代理程式未執行。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您無法開啟此應用程式，因為 Privileges 代理程式未執行。"
+          }
+        }
+      }
+    },
+    "budgetExpiredDialogMessage" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قام المسؤول بتحديد ميزانية المسؤول اليومية الخاصة بك عند %1$(adminBudget)@. لقد استنفدت هذه الميزانية لهذا اليوم، لذلك ستكون امتيازاتك لبقية اليوم امتيازات مستخدم قياسي. يمكنك طلب امتيازات المسؤول مرة أخرى غدًا."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашият администратор е задал дневния ви администраторски бюджет на %1$(adminBudget)@. Използвали сте този бюджет за днес, така че до края на деня привилегиите ви ще бъдат като на стандартен потребител. Можете отново да заявите администраторски привилегии утре."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teu administrador ha definit el teu pressupost diari d’administrador en %1$(adminBudget)@. Has esgotat aquest pressupost per avui, de manera que durant la resta del dia tindràs privilegis d’usuari estàndard. Pots tornar a sol·licitar privilegis d’administrador demà."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správce nastavil váš denní administrátorský rozpočet na %1$(adminBudget)@. Tento rozpočet jste pro dnešek vyčerpali, takže po zbytek dne budete mít oprávnění standardního uživatele. O oprávnění správce můžete znovu požádat zítra."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administrator har sat dit daglige administratorbudget til %1$(adminBudget)@. Du har brugt dette budget for i dag, så resten af dagen vil dine rettigheder være som en standardbrugers. Du kan anmode om administratorrettigheder igen i morgen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Administrator hat Dein tägliches Admin-Budget auf %1$(adminBudget)@ festgelegt. Du hast dieses Budget für heute aufgebraucht. Daher hast Du für den Rest des Tages die Rechte eines Standardbenutzers. Du kannst morgen erneut Administratorrechte anfordern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διαχειριστής σας έχει ορίσει το ημερήσιο όριο διαχειριστή σας σε %1$(adminBudget)@. Έχετε εξαντλήσει αυτό το όριο για σήμερα, επομένως για το υπόλοιπο της ημέρας τα προνόμιά σας θα είναι αυτά ενός τυπικού χρήστη. Μπορείτε να ζητήσετε ξανά προνόμια διαχειριστή αύριο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. You have used up this budget for today, so for the rest of the day, your privileges will be those of a standard user. You may request administrator privileges again tomorrow."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. You have used up this budget for today, so for the rest of the day, your privileges will be those of a standard user. You may request administrator privileges again tomorrow."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. You have used up this budget for today, so for the rest of the day, your privileges will be those of a standard user. You may request administrator privileges again tomorrow."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su administrador ha establecido su presupuesto diario de administrador en %1$(adminBudget)@. Ha agotado este presupuesto por hoy, por lo que durante el resto del día sus privilegios serán los de un usuario estándar. Podrá volver a solicitar privilegios de administrador mañana."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu administrador estableció tu presupuesto diario de administrador en %1$(adminBudget)@. Ya usaste este presupuesto por hoy, por lo que durante el resto del día tus privilegios serán los de un usuario estándar. Puedes volver a solicitar privilegios de administrador mañana."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylläpitäjäsi on asettanut päivittäiseksi ylläpitäjäbudjetiksesi %1$(adminBudget)@. Olet käyttänyt tämän päivän budjetin loppuun, joten loppupäivän ajan oikeutesi ovat tavallisen käyttäjän oikeudet. Voit pyytää ylläpitäjän oikeuksia uudelleen huomenna."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur a défini votre budget d’administration quotidien sur %1$(adminBudget)@. Vous avez épuisé ce budget pour aujourd’hui. Pour le reste de la journée, vos autorisations seront donc celles d’un utilisateur standard. Vous pourrez demander à nouveau des autorisations d’administrateur demain."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur a défini votre budget d’administration quotidien sur %1$(adminBudget)@. Vous avez épuisé ce budget pour aujourd’hui. Pour le reste de la journée, vos autorisations seront donc celles d’un utilisateur standard. Vous pourrez demander à nouveau des autorisations d’administrateur demain."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל המערכת שלך הגדיר את תקציב המנהל היומי שלך ל-%1$(adminBudget)@. ניצלת את התקציב הזה להיום, ולכן עד סוף היום ההרשאות שלך יהיו הרשאות של משתמש סטנדרטי. ניתן לבקש שוב הרשאות מנהל מערכת מחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके व्यवस्थापक ने आपका दैनिक व्यवस्थापक बजट %1$(adminBudget)@ निर्धारित किया है। आपने आज के लिए यह बजट समाप्त कर दिया है, इसलिए शेष दिन के लिए आपके विशेषाधिकार मानक उपयोगकर्ता जैसे होंगे। आप कल फिर से व्यवस्थापक विशेषाधिकारों का अनुरोध कर सकते हैं।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš je administrator postavio vaš dnevni administratorski budžet na %1$(adminBudget)@. Potrošili ste taj budžet za danas, pa će do kraja dana vaše povlastice biti povlastice standardnog korisnika. Sutra možete ponovno zatražiti administratorske povlastice."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszergazdája a napi adminisztrátori keretet %1$(adminBudget)@ értékre állította. A mai napra ezt a keretet felhasználta, ezért a nap hátralévő részében a jogosultságai egy standard felhasználó jogosultságai lesznek. Holnap ismét kérhet adminisztrátori jogosultságokat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator Anda telah menetapkan anggaran admin harian Anda sebesar %1$(adminBudget)@. Anda telah menggunakan anggaran ini untuk hari ini, sehingga selama sisa hari ini hak istimewa Anda akan menjadi hak pengguna standar. Anda dapat meminta hak istimewa administrator lagi besok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo amministratore ha impostato il budget amministratore giornaliero su %1$(adminBudget)@. Hai esaurito questo budget per oggi, quindi per il resto della giornata i tuoi privilegi saranno quelli di un utente standard. Potrai richiedere nuovamente i privilegi di amministratore domani."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者によって、1日の管理者予算が%1$(adminBudget)@に設定されています。本日の予算を使い切ったため、本日の残りの時間は通常ユーザの権限になります。管理者権限は明日再度要求できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 일일 관리자 예산을 %1$(adminBudget)@(으)로 설정했습니다. 오늘 이 예산을 모두 사용했으므로 남은 하루 동안 권한은 표준 사용자 권한이 됩니다. 내일 관리자 권한을 다시 요청할 수 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentadbir anda telah menetapkan bajet pentadbir harian anda kepada %1$(adminBudget)@. Anda telah menggunakan bajet ini untuk hari ini, jadi untuk baki hari ini keistimewaan anda akan menjadi keistimewaan pengguna standard. Anda boleh meminta keistimewaan pentadbir semula esok."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratoren din har satt det daglige administratorbudsjettet ditt til %1$(adminBudget)@. Du har brukt opp dette budsjettet for i dag, så resten av dagen vil rettighetene dine være som for en standardbruker. Du kan be om administratorrettigheter igjen i morgen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je beheerder heeft je dagelijkse beheerdersbudget ingesteld op %1$(adminBudget)@. Je hebt dit budget voor vandaag opgebruikt, dus voor de rest van de dag heb je de bevoegdheden van een standaardgebruiker. Je kunt morgen opnieuw beheerdersbevoegdheden aanvragen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój administrator ustawił dzienny budżet administratora na %1$(adminBudget)@. Ten budżet został dziś wykorzystany, więc przez resztę dnia będziesz mieć uprawnienia użytkownika standardowego. Możesz ponownie poprosić o uprawnienia administratora jutro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu administrador definiu seu orçamento diário de administrador como %1$(adminBudget)@. Você usou todo esse orçamento hoje, portanto, pelo resto do dia, seus privilégios serão os de um usuário padrão. Você poderá solicitar privilégios de administrador novamente amanhã."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu administrador definiu o seu orçamento diário de administrador como %1$(adminBudget)@. Esgotou este orçamento hoje, pelo que, durante o resto do dia, os seus privilégios serão os de um utilizador padrão. Pode voltar a solicitar privilégios de administrador amanhã."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratorul tău a setat bugetul zilnic de administrator la %1$(adminBudget)@. Ai epuizat acest buget pentru astăzi, așa că pentru restul zilei privilegiile tale vor fi cele ale unui utilizator standard. Poți solicita din nou privilegii de administrator mâine."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш администратор установил дневной бюджет администратора: %1$(adminBudget)@. На сегодня этот бюджет исчерпан, поэтому до конца дня ваши привилегии будут соответствовать привилегиям обычного пользователя. Вы сможете снова запросить привилегии администратора завтра."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správca nastavil váš denný rozpočet správcu na %1$(adminBudget)@. Tento rozpočet ste dnes vyčerpali, takže po zvyšok dňa budete mať oprávnenia štandardného používateľa. O oprávnenia správcu môžete znova požiadať zajtra."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš skrbnik je vaš dnevni skrbniški proračun nastavil na %1$(adminBudget)@. Ta proračun ste za danes porabili, zato boste do konca dneva imeli pravice standardnega uporabnika. Skrbniške pravice lahko znova zahtevate jutri."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administratör har ställt in din dagliga administratörsbudget till %1$(adminBudget)@. Du har använt upp budgeten för idag, så under resten av dagen kommer du att ha behörighet som standardanvändare. Du kan begära administratörsbehörighet igen i morgon."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลระบบของคุณตั้งงบประมาณผู้ดูแลระบบรายวันไว้ที่ %1$(adminBudget)@ คุณใช้งบประมาณนี้หมดแล้วสำหรับวันนี้ ดังนั้นในช่วงเวลาที่เหลือของวัน สิทธิ์ของคุณจะเป็นสิทธิ์ของผู้ใช้มาตรฐาน คุณสามารถร้องขอสิทธิ์ผู้ดูแลระบบอีกครั้งได้ในวันพรุ่งนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yöneticiniz günlük yönetici bütçenizi %1$(adminBudget)@ olarak belirledi. Bugün için bu bütçeyi tükettiniz, bu nedenle günün geri kalanında ayrıcalıklarınız standart kullanıcı ayrıcalıkları olacaktır. Yarın yeniden yönetici ayrıcalıkları talep edebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш адміністратор установив ваш щоденний бюджет адміністратора на %1$(adminBudget)@. Ви вичерпали цей бюджет на сьогодні, тому до кінця дня ваші права будуть правами стандартного користувача. Ви можете знову зробити запит на права адміністратора завтра."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quản trị viên của bạn đã đặt ngân sách quản trị viên hằng ngày của bạn là %1$(adminBudget)@. Bạn đã sử dụng hết ngân sách này cho hôm nay, vì vậy trong thời gian còn lại của ngày, quyền của bạn sẽ là quyền của người dùng tiêu chuẩn. Bạn có thể yêu cầu quyền quản trị viên lại vào ngày mai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理员已将您的每日管理员预算设为 %1$(adminBudget)@。您今天已用完此预算，因此在今天剩余时间内，您的权限将为标准用户权限。您可以明天再次请求管理员权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理員已將您的每日管理員預算設為 %1$(adminBudget)@。您今天已用完此預算，因此在今天剩餘時間內，您的權限將會是標準用戶權限。您可以明天再次要求管理員權限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的管理員已將你的每日管理員預算設為 %1$(adminBudget)@。你今日已用完此預算，因此今日餘下時間你的權限將會是標準用戶權限。你可以明天再次要求管理員權限。"
+          }
+        }
+      }
+    },
+    "budgetExpiredDialogTitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استنفاد ميزانية المسؤول الخاصة بك!"
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашият администраторски бюджет е изчерпан!"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teu pressupost d’administrador s’ha esgotat!"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš administrátorský rozpočet byl vyčerpán!"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit administratorbudget er brugt op!"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Admin-Budget ist aufgebraucht!"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το όριο διαχειριστή σας έχει εξαντληθεί!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your admin budget has been used up!"
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your admin budget has been used up!"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your admin budget has been used up!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Su presupuesto de administrador se ha agotado!"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Tu presupuesto de administrador se ha agotado!"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylläpitäjäbudjettisi on käytetty loppuun!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre budget d’administration est épuisé !"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre budget d’administration est épuisé!"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב המנהל שלך נוצל במלואו!"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका व्यवस्थापक बजट समाप्त हो गया है!"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš administratorski budžet je potrošen!"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az adminisztrátori kerete elfogyott!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran admin Anda telah habis!"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il budget amministratore è esaurito!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者予算を使い切りました！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자 예산을 모두 사용했습니다!"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajet pentadbir anda telah digunakan sepenuhnya!"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratorbudsjettet ditt er brukt opp!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je beheerdersbudget is opgebruikt!"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój budżet administratora został wykorzystany!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu orçamento de administrador foi esgotado!"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu orçamento de administrador foi esgotado!"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugetul tău de administrator a fost epuizat!"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш бюджет администратора исчерпан!"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš rozpočet správcu bol vyčerpaný!"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš skrbniški proračun je porabljen!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administratörsbudget är slut!"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้งบประมาณผู้ดูแลระบบของคุณหมดแล้ว!"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yönetici bütçeniz tükendi!"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш бюджет адміністратора вичерпано!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách quản trị viên của bạn đã được sử dụng hết!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理员预算已用完！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理員預算已用完！"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的管理員預算已用完！"
+          }
+        }
+      }
+    },
     "cancelButton" : {
       "localizations" : {
         "ar" : {
@@ -2556,6 +3306,256 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他⋯"
+          }
+        }
+      }
+    },
+    "privilegesDialogRemainingBudgetMessage" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك حاليًا %1$(remainingBudget)@ متبقية من ميزانية المسؤول لهذا اليوم."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В момента имате оставащи %1$(remainingBudget)@ от днешния администраторски бюджет."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualment us queden %1$(remainingBudget)@ del pressupost d’administrador d’avui."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuálně vám zbývá %1$(remainingBudget)@ z dnešního administrátorského rozpočtu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har i øjeblikket %1$(remainingBudget)@ tilbage af dagens administratorbudget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast aktuell noch %1$(remainingBudget)@ in Deinem heutigen Admin-Budget."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτήν τη στιγμή σας απομένουν %1$(remainingBudget)@ από το σημερινό όριο διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinulla on tällä hetkellä %1$(remainingBudget)@ jäljellä tämän päivän ylläpitäjäbudjetista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו לך כעת %1$(remainingBudget)@ בתקציב המנהל של היום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के व्यवस्थापक बजट में अभी आपके पास %1$(remainingBudget)@ शेष है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutačno vam je preostalo %1$(remainingBudget)@ u današnjem administratorskom budžetu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelenleg %1$(remainingBudget)@ maradt a mai adminisztrátori keretből."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini Anda masih memiliki %1$(remainingBudget)@ tersisa dalam anggaran admin hari ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento ha ancora %1$(remainingBudget)@ disponibile nel budget amministratore di oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日の管理者予算は現在%1$(remainingBudget)@残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 관리자 예산에서 현재 %1$(remainingBudget)@이(가) 남아 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda masih mempunyai %1$(remainingBudget)@ dalam bajet pentadbir hari ini."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har for øyeblikket %1$(remainingBudget)@ igjen av dagens administratorbudsjett."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt momenteel nog %1$(remainingBudget)@ over in het beheerdersbudget van vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecnie masz jeszcze %1$(remainingBudget)@ w dzisiejszym budżecie administratora."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În prezent, mai aveți %1$(remainingBudget)@ din bugetul de administrator de astăzi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня у вас осталось %1$(remainingBudget)@ из бюджета администратора."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentálne vám zostáva %1$(remainingBudget)@ z dnešného rozpočtu správcu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutno vam je v današnjem skrbniškem proračunu ostalo še %1$(remainingBudget)@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har för närvarande %1$(remainingBudget)@ kvar av dagens administratörsbudget."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะนี้คุณเหลือ %1$(remainingBudget)@ ในงบประมาณผู้ดูแลระบบของวันนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yönetici bütçenizde şu anda %1$(remainingBudget)@ kaldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наразі у вас залишилося %1$(remainingBudget)@ із сьогоднішнього бюджету адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện bạn còn %1$(remainingBudget)@ trong ngân sách quản trị viên hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理员预算目前还剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
           }
         }
       }
@@ -5563,6 +6563,506 @@
         }
       }
     },
+    "requiredProcessDialogMessage" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشترط المسؤول أن تكون هناك عملية محددة واحدة على الأقل قيد التشغيل قبل أن تتمكن من طلب امتيازات المسؤول. للأسف، لا توجد أي من العمليات المطلوبة قيد التشغيل حاليًا. يرجى تشغيل التطبيق المعني أو الاتصال بالمسؤول للحصول على مزيد من المعلومات."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашият администратор изисква поне един определен процес да работи, преди да можете да заявите администраторски привилегии. За съжаление, в момента нито един от необходимите процеси не работи. Моля, стартирайте съответното приложение или се свържете с вашия администратор за допълнителна информация."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teu administrador requereix que almenys un procés específic estigui en execució abans que puguis sol·licitar privilegis d’administrador. Malauradament, ara mateix cap dels processos requerits està en execució. Obre l’app corresponent o posa’t en contacte amb el teu administrador per obtenir més informació."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správce vyžaduje, aby byl spuštěný alespoň jeden konkrétní proces, než budete moci požádat o oprávnění správce. Bohužel v tuto chvíli není spuštěný žádný z požadovaných procesů. Spusťte příslušnou aplikaci nebo se obraťte na svého správce a požádejte o další informace."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administrator kræver, at mindst én bestemt proces kører, før du kan anmode om administratorrettigheder. Desværre kører ingen af de påkrævede processer i øjeblikket. Start den relevante app, eller kontakt din administrator for at få yderligere oplysninger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Administrator setzt voraus, dass mindestens ein bestimmter Prozess läuft, bevor Du Administratorrechte anfordern kannst. Leider läuft derzeit keiner der erforderlichen Prozesse. Starte bitte das entsprechende Programm oder wende Dich für weitere Informationen an Deinen Administrator."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διαχειριστής σας απαιτεί να εκτελείται τουλάχιστον μία συγκεκριμένη διεργασία προτού μπορέσετε να ζητήσετε προνόμια διαχειριστή. Δυστυχώς, καμία από τις απαιτούμενες διεργασίες δεν εκτελείται αυτήν τη στιγμή. Ανοίξτε τη σχετική εφαρμογή ή επικοινωνήστε με τον διαχειριστή σας για περισσότερες πληροφορίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator requires at least one specific process to be running before you can request administrator privileges. Unfortunately, none of the required processes are currently running. Please launch the relevant application or contact your administrator for further information."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator requires at least one specific process to be running before you can request administrator privileges. Unfortunately, none of the required processes are currently running. Please launch the relevant application or contact your administrator for further information."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator requires at least one specific process to be running before you can request administrator privileges. Unfortunately, none of the required processes are currently running. Please launch the relevant application or contact your administrator for further information."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su administrador requiere que al menos uno de los procesos especificados esté en ejecución antes de que pueda solicitar privilegios de administrador. Lamentablemente, ninguno de los procesos necesarios está en ejecución en este momento. Abra la aplicación correspondiente o póngase en contacto con su administrador para obtener más información."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu administrador requiere que al menos uno de los procesos especificados esté en ejecución antes de que puedas solicitar privilegios de administrador. Lamentablemente, ninguno de los procesos necesarios está en ejecución en este momento. Abre la aplicación correspondiente o comunícate con tu administrador para obtener más información."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylläpitäjäsi edellyttää, että vähintään yksi määritetyistä prosesseista on käynnissä, ennen kuin voit pyytää ylläpitäjän oikeuksia. Valitettavasti mikään vaadituista prosesseista ei ole tällä hetkellä käynnissä. Käynnistä kyseinen sovellus tai ota yhteyttä ylläpitäjääsi saadaksesi lisätietoja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur exige qu’au moins un processus spécifique soit en cours d’exécution avant que vous puissiez demander des autorisations d’administrateur. Malheureusement, aucun des processus requis n’est actuellement en cours d’exécution. Veuillez ouvrir l’application correspondante ou contacter votre administrateur pour obtenir de plus amples informations."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur exige qu’au moins un processus spécifique soit en cours d’exécution avant que vous puissiez demander des autorisations d’administrateur. Malheureusement, aucun des processus requis n’est actuellement en cours d’exécution. Veuillez ouvrir l’application correspondante ou contacter votre administrateur pour obtenir de plus amples informations."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל המערכת שלך דורש שלפחות אחד מהתהליכים שהוגדרו יפעל לפני שתוכל לבקש הרשאות מנהל מערכת. למרבה הצער, אף אחד מהתהליכים הנדרשים אינו פועל כעת. הפעל את היישום המתאים או פנה למנהל המערכת שלך לקבלת מידע נוסף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके व्यवस्थापक की यह आवश्यकता है कि व्यवस्थापक विशेषाधिकारों का अनुरोध करने से पहले कम से कम एक निर्दिष्ट प्रक्रिया चल रही हो। दुर्भाग्य से, आवश्यक प्रक्रियाओं में से कोई भी वर्तमान में नहीं चल रही है। कृपया संबंधित एप्लिकेशन खोलें या अधिक जानकारी के लिए अपने व्यवस्थापक से संपर्क करें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš administrator zahtijeva da barem jedan određeni proces bude pokrenut prije nego što možete zatražiti administratorske povlastice. Nažalost, trenutačno nije pokrenut nijedan od potrebnih procesa. Pokrenite odgovarajuću aplikaciju ili se obratite svom administratoru za dodatne informacije."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszergazdája megköveteli, hogy az adminisztrátori jogosultságok kérelmezése előtt legalább egy meghatározott folyamat fusson. Sajnos jelenleg egyik szükséges folyamat sem fut. Indítsa el a megfelelő alkalmazást, vagy további információért forduljon a rendszergazdájához."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator Anda mewajibkan setidaknya satu proses tertentu berjalan sebelum Anda dapat meminta hak istimewa administrator. Sayangnya, saat ini tidak ada proses yang diwajibkan yang sedang berjalan. Silakan buka aplikasi terkait atau hubungi administrator Anda untuk informasi lebih lanjut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo amministratore richiede che almeno uno dei processi specificati sia in esecuzione prima che tu possa richiedere i privilegi di amministratore. Purtroppo, al momento nessuno dei processi richiesti è in esecuzione. Avvia l’applicazione corrispondente o contatta il tuo amministratore per ulteriori informazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者の設定により、管理者権限を要求するには、指定されたプロセスのうち少なくとも1つが実行されている必要があります。現在、必要なプロセスはいずれも実行されていません。該当するアプリケーションを起動するか、詳しくは管理者にお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 지정한 프로세스 중 하나 이상이 실행 중이어야 관리자 권한을 요청할 수 있습니다. 안타깝게도 현재 필요한 프로세스가 하나도 실행 중이지 않습니다. 해당 앱을 실행하거나 관리자에게 문의하여 자세한 정보를 확인하십시오."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentadbir anda memerlukan sekurang-kurangnya satu proses tertentu berjalan sebelum anda boleh meminta keistimewaan pentadbir. Malangnya, tiada proses yang diperlukan sedang berjalan pada masa ini. Sila buka aplikasi yang berkaitan atau hubungi pentadbir anda untuk mendapatkan maklumat lanjut."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratoren din krever at minst én bestemt prosess kjører før du kan be om administratorrettigheter. Dessverre kjører ingen av de påkrevde prosessene for øyeblikket. Start den aktuelle appen, eller kontakt administratoren din for mer informasjon."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je beheerder vereist dat minstens één van de opgegeven processen actief is voordat je beheerdersbevoegdheden kunt aanvragen. Helaas is momenteel geen van de vereiste processen actief. Open de betreffende app of neem contact op met je beheerder voor meer informatie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój administrator wymaga, aby przed poproszeniem o uprawnienia administratora był uruchomiony co najmniej jeden z określonych procesów. Niestety obecnie żaden z wymaganych procesów nie jest uruchomiony. Uruchom odpowiednią aplikację lub skontaktuj się ze swoim administratorem, aby uzyskać więcej informacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu administrador exige que pelo menos um dos processos especificados esteja em execução antes que você possa solicitar privilégios de administrador. Infelizmente, nenhum dos processos necessários está em execução no momento. Abra o aplicativo correspondente ou entre em contato com seu administrador para obter mais informações."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu administrador exige que pelo menos um dos processos especificados esteja em execução antes de poder solicitar privilégios de administrador. Infelizmente, nenhum dos processos necessários está atualmente em execução. Abra a aplicação correspondente ou contacte o seu administrador para obter mais informações."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratorul tău solicită ca cel puțin unul dintre procesele specificate să ruleze înainte de a putea solicita privilegii de administrator. Din păcate, niciunul dintre procesele necesare nu rulează în prezent. Pornește aplicația corespunzătoare sau contactează administratorul tău pentru informații suplimentare."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш администратор требует, чтобы перед запросом привилегий администратора был запущен хотя бы один из указанных процессов. К сожалению, сейчас ни один из необходимых процессов не запущен. Запустите соответствующее приложение или обратитесь к своему администратору за дополнительной информацией."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správca vyžaduje, aby bol spustený aspoň jeden konkrétny proces, skôr než budete môcť požiadať o oprávnenia správcu. Žiaľ, momentálne nie je spustený žiadny z požadovaných procesov. Spustite príslušnú aplikáciu alebo sa obráťte na svojho správcu a požiadajte o ďalšie informácie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš skrbnik zahteva, da se izvaja vsaj eden od določenih procesov, preden lahko zahtevate skrbniške pravice. Žal se trenutno ne izvaja nobeden od zahtevanih procesov. Zaženite ustrezno aplikacijo ali se za dodatne informacije obrnite na svojega skrbnika."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administratör kräver att minst en av de angivna processerna körs innan du kan begära administratörsbehörighet. Tyvärr körs ingen av de nödvändiga processerna för närvarande. Starta den aktuella appen eller kontakta din administratör för mer information."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลระบบของคุณกำหนดให้ต้องมีอย่างน้อยหนึ่งกระบวนการที่ระบุทำงานอยู่ก่อนที่คุณจะสามารถร้องขอสิทธิ์ของผู้ดูแลระบบได้ ขณะนี้ไม่มีกระบวนการที่จำเป็นใดทำงานอยู่ โปรดเปิดแอปพลิเคชันที่เกี่ยวข้องหรือติดต่อผู้ดูแลระบบของคุณเพื่อขอข้อมูลเพิ่มเติม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yöneticiniz, yönetici ayrıcalıkları talep edebilmeniz için belirtilen işlemlerden en az birinin çalışıyor olmasını gerektiriyor. Ne yazık ki gerekli işlemlerin hiçbiri şu anda çalışmıyor. Lütfen ilgili uygulamayı başlatın veya daha fazla bilgi için yöneticinizle iletişime geçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш адміністратор вимагає, щоб перед тим, як ви зможете зробити запит на права адміністратора, було запущено принаймні один із визначених процесів. На жаль, наразі жоден із потрібних процесів не запущено. Запустіть відповідну програму або зверніться до свого адміністратора по додаткову інформацію."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quản trị viên của bạn yêu cầu ít nhất một trong các tiến trình được chỉ định phải đang chạy trước khi bạn có thể yêu cầu đặc quyền quản trị viên. Rất tiếc, hiện không có tiến trình bắt buộc nào đang chạy. Vui lòng mở ứng dụng liên quan hoặc liên hệ với quản trị viên của bạn để biết thêm thông tin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理员要求至少有一个指定进程正在运行，您才能请求管理员权限。目前，所需的进程均未运行。请启动相关应用程序，或联系您的管理员以获取更多信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的管理員要求至少有一個指定程序正在執行，你才能要求管理員權限。目前所需的程序均未執行。請啟動相關應用程式，或聯絡你的管理員以取得更多資訊。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的管理員要求至少有一個指定程序正在執行，你才能要求管理員權限。目前所需的程序均未執行。請啟動相關應用程式，或聯絡你的管理員以取得更多資訊。"
+          }
+        }
+      }
+    },
+    "requiredProcessDialogTitle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنك طلب امتيازات المسؤول."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не можете да заявите администраторски привилегии."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pots sol·licitar privilegis d’administrador."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemůžete požádat o oprávnění správce."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ikke anmode om administratorrettigheder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst keine Administratorrechte anfordern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορείτε να ζητήσετε προνόμια διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t request administrator privileges."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t request administrator privileges."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t request administrator privileges."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puede solicitar privilegios de administrador."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedes solicitar privilegios de administrador."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et voi pyytää ylläpitäjän oikeuksia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas demander des autorisations d’administrateur."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas demander des autorisations d’administrateur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אינך יכול לבקש הרשאות מנהל מערכת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप व्यवस्थापक विशेषाधिकारों का अनुरोध नहीं कर सकते।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne možete zatražiti administratorske povlastice."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem kérhet adminisztrátori jogosultságokat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak dapat meminta hak istimewa administrator."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non puoi richiedere i privilegi di amministratore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者権限を要求できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자 권한을 요청할 수 없습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak boleh meminta keistimewaan pentadbir."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ikke be om administratorrettigheter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt geen beheerdersbevoegdheden aanvragen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie możesz poprosić o uprawnienia administratora."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não pode solicitar privilégios de administrador."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não pode solicitar privilégios de administrador."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu poți solicita privilegii de administrator."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы не можете запросить привилегии администратора."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nemôžete požiadať o oprávnenia správcu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne morete zahtevati skrbniških pravic."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan inte begära administratörsbehörighet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณไม่สามารถร้องขอสิทธิ์ของผู้ดูแลระบบได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yönetici ayrıcalıkları talep edemezsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви не можете зробити запит на права адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không thể yêu cầu đặc quyền quản trị viên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您无法请求管理员权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你無法要求管理員權限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你無法要求管理員權限。"
+          }
+        }
+      }
+    },
     "restrictedDialogMessage" : {
       "localizations" : {
         "ar" : {
@@ -7064,6 +8564,256 @@
         }
       }
     },
+    "settingsBudgetText" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قام المسؤول بتحديد ميزانية المسؤول اليومية الخاصة بك عند %1$(adminBudget)@. بمجرد استنفاد هذه الميزانية، ستكون امتيازاتك لبقية اليوم امتيازات مستخدم قياسي."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашият администратор е задал дневния ви администраторски бюджет на %1$(adminBudget)@. След като изчерпате този бюджет, привилегиите ви ще бъдат като на стандартен потребител до края на деня."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teu administrador ha definit el teu pressupost diari d’administrador en %1$(adminBudget)@. Quan hagis esgotat aquest pressupost, durant la resta del dia tindràs privilegis d’usuari estàndard."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správce nastavil váš denní administrátorský rozpočet na %1$(adminBudget)@. Jakmile tento rozpočet vyčerpáte, budou vaše oprávnění po zbytek dne odpovídat standardnímu uživateli."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administrator har sat dit daglige administratorbudget til %1$(adminBudget)@. Når du har brugt dette budget, vil dine rettigheder resten af dagen være som en standardbrugers."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Administrator hat Dein tägliches Admin-Budget auf %1$(adminBudget)@ festgelegt. Sobald Du dieses Budget aufgebraucht hast, hast Du für den Rest des Tages die Rechte eines Standardbenutzers."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διαχειριστής σας έχει ορίσει το ημερήσιο όριο διαχειριστή σας σε %1$(adminBudget)@. Μόλις εξαντλήσετε αυτό το όριο, για το υπόλοιπο της ημέρας τα προνόμιά σας θα είναι αυτά ενός τυπικού χρήστη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. Once you have used up this budget, your privileges will be those of a standard user for the rest of the day."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. Once you have used up this budget, your privileges will be those of a standard user for the rest of the day."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your administrator has set your daily admin budget at %1$(adminBudget)@. Once you have used up this budget, your privileges will be those of a standard user for the rest of the day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su administrador ha establecido su presupuesto diario de administrador en %1$(adminBudget)@. Una vez agotado este presupuesto, sus privilegios serán los de un usuario estándar durante el resto del día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu administrador estableció tu presupuesto diario de administrador en %1$(adminBudget)@. Cuando hayas usado este presupuesto, tus privilegios serán los de un usuario estándar durante el resto del día."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylläpitäjäsi on asettanut päivittäiseksi ylläpitäjäbudjetiksesi %1$(adminBudget)@. Kun olet käyttänyt tämän budjetin, oikeutesi ovat loppupäivän ajan tavallisen käyttäjän oikeudet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur a défini votre budget d’administration quotidien sur %1$(adminBudget)@. Une fois ce budget épuisé, vos autorisations seront celles d’un utilisateur standard pour le reste de la journée."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre administrateur a défini votre budget d’administration quotidien sur %1$(adminBudget)@. Une fois ce budget épuisé, vos autorisations seront celles d’un utilisateur standard pour le reste de la journée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל המערכת שלך הגדיר את תקציב המנהל היומי שלך ל-%1$(adminBudget)@. לאחר שתנצל תקציב זה, ההרשאות שלך עד סוף היום יהיו הרשאות של משתמש סטנדרטי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके व्यवस्थापक ने आपका दैनिक व्यवस्थापक बजट %1$(adminBudget)@ निर्धारित किया है। इस बजट के समाप्त हो जाने के बाद, शेष दिन के लिए आपके विशेषाधिकार मानक उपयोगकर्ता जैसे होंगे।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš je administrator postavio vaš dnevni administratorski budžet na %1$(adminBudget)@. Nakon što potrošite taj budžet, vaše će povlastice do kraja dana biti povlastice standardnog korisnika."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszergazdája a napi adminisztrátori keretet %1$(adminBudget)@ értékre állította. Miután ezt a keretet felhasználta, a nap hátralévő részében a jogosultságai egy standard felhasználó jogosultságai lesznek."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator Anda telah menetapkan anggaran admin harian Anda sebesar %1$(adminBudget)@. Setelah anggaran ini habis, hak istimewa Anda akan menjadi hak pengguna standar selama sisa hari ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo amministratore ha impostato il budget amministratore giornaliero su %1$(adminBudget)@. Una volta esaurito questo budget, per il resto della giornata i tuoi privilegi saranno quelli di un utente standard."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者によって、1日の管理者予算が%1$(adminBudget)@に設定されています。この予算を使い切ると、本日の残りの時間は通常ユーザの権限になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 일일 관리자 예산을 %1$(adminBudget)@(으)로 설정했습니다. 이 예산을 모두 사용하면 남은 하루 동안 권한은 표준 사용자 권한이 됩니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentadbir anda telah menetapkan bajet pentadbir harian anda kepada %1$(adminBudget)@. Setelah anda menggunakan bajet ini, keistimewaan anda untuk baki hari ini akan menjadi keistimewaan pengguna standard."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratoren din har satt det daglige administratorbudsjettet ditt til %1$(adminBudget)@. Når du har brukt opp dette budsjettet, vil rettighetene dine være som for en standardbruker resten av dagen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je beheerder heeft je dagelijkse beheerdersbudget ingesteld op %1$(adminBudget)@. Zodra je dit budget hebt opgebruikt, heb je voor de rest van de dag de bevoegdheden van een standaardgebruiker."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój administrator ustawił dzienny budżet administratora na %1$(adminBudget)@. Po wykorzystaniu tego budżetu przez resztę dnia będziesz mieć uprawnienia użytkownika standardowego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu administrador definiu seu orçamento diário de administrador como %1$(adminBudget)@. Depois que esse orçamento for usado, seus privilégios serão os de um usuário padrão pelo resto do dia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu administrador definiu o seu orçamento diário de administrador como %1$(adminBudget)@. Assim que esgotar este orçamento, os seus privilégios serão os de um utilizador padrão durante o resto do dia."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administratorul tău a setat bugetul zilnic de administrator la %1$(adminBudget)@. După ce ai epuizat acest buget, privilegiile tale vor fi cele ale unui utilizator standard pentru restul zilei."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш администратор установил дневной бюджет администратора: %1$(adminBudget)@. После исчерпания этого бюджета ваши привилегии до конца дня будут соответствовать привилегиям обычного пользователя."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš správca nastavil váš denný rozpočet správcu na %1$(adminBudget)@. Po vyčerpaní tohto rozpočtu budú vaše oprávnenia po zvyšok dňa oprávneniami štandardného používateľa."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaš skrbnik je vaš dnevni skrbniški proračun nastavil na %1$(adminBudget)@. Ko ta proračun porabite, boste do konca dneva imeli pravice standardnega uporabnika."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din administratör har ställt in din dagliga administratörsbudget till %1$(adminBudget)@. När du har använt upp budgeten kommer du att ha behörighet som standardanvändare under resten av dagen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลระบบของคุณตั้งงบประมาณผู้ดูแลระบบรายวันไว้ที่ %1$(adminBudget)@ เมื่อคุณใช้งบประมาณนี้หมดแล้ว สิทธิ์ของคุณจะเป็นสิทธิ์ของผู้ใช้มาตรฐานในช่วงเวลาที่เหลือของวัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yöneticiniz günlük yönetici bütçenizi %1$(adminBudget)@ olarak belirledi. Bu bütçeyi tükettikten sonra günün geri kalanında ayrıcalıklarınız standart kullanıcı ayrıcalıkları olacaktır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш адміністратор установив ваш щоденний бюджет адміністратора на %1$(adminBudget)@. Щойно ви вичерпаєте цей бюджет, до кінця дня ваші права будуть правами стандартного користувача."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quản trị viên của bạn đã đặt ngân sách quản trị viên hằng ngày của bạn là %1$(adminBudget)@. Sau khi bạn sử dụng hết ngân sách này, quyền của bạn sẽ là quyền của người dùng tiêu chuẩn trong thời gian còn lại của ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理员已将您的每日管理员预算设为 %1$(adminBudget)@。一旦您用完此预算，您在今天剩余时间内的权限将为标准用户权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的管理員已將您的每日管理員預算設為 %1$(adminBudget)@。一旦您用完此預算，在今天剩餘時間內您的權限將會是標準用戶權限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的管理員已將你的每日管理員預算設為 %1$(adminBudget)@。一旦你用完此預算，今日餘下時間你的權限將會是標準用戶權限。"
+          }
+        }
+      }
+    },
     "settingsButton" : {
       "localizations" : {
         "ar" : {
@@ -7310,6 +9060,506 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定⋯"
+          }
+        }
+      }
+    },
+    "settingsNoBudgetText" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استنفاد ميزانية المسؤول لهذا اليوم."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Днешният администраторски бюджет е изчерпан."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pressupost d’administrador d’avui s’ha esgotat."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešní administrátorský rozpočet byl vyčerpán."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratorbudget er brugt op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das heutige Admin-Budget ist aufgebraucht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το σημερινό όριο διαχειριστή έχει εξαντληθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s admin budget has been used up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El presupuesto de administrador de hoy se ha agotado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El presupuesto de administrador de hoy se ha agotado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän päivän ylläpitäjäbudjetti on käytetty loppuun."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le budget d’administration d’aujourd’hui est épuisé."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le budget d’administration d’aujourd’hui est épuisé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב המנהל של היום נוצל במלואו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज का व्यवस्थापक बजट समाप्त हो गया है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Današnji administratorski budžet je potrošen."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mai adminisztrátori keret elfogyott."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran admin hari ini telah habis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il budget amministratore di oggi è esaurito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日の管理者予算は使い切られました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 관리자 예산을 모두 사용했습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajet pentadbir hari ini telah digunakan sepenuhnya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratorbudsjett er brukt opp."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het beheerdersbudget van vandaag is opgebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejszy budżet administratora został wykorzystany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O orçamento de administrador de hoje foi esgotado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O orçamento de administrador de hoje foi esgotado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugetul de administrator de astăzi a fost epuizat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет администратора на сегодня исчерпан."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešný rozpočet správcu bol vyčerpaný."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Današnji skrbniški proračun je porabljen."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens administratörsbudget är slut."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้งบประมาณผู้ดูแลระบบของวันนี้หมดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yönetici bütçesi tükendi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогоднішній бюджет адміністратора вичерпано."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách quản trị viên hôm nay đã được sử dụng hết."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理员预算已用完。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理員預算已用完。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的管理員預算已用完。"
+          }
+        }
+      }
+    },
+    "settingsRemainingBudgetText" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك حاليًا %1$(remainingBudget)@ متبقية من ميزانية المسؤول لهذا اليوم."
+          }
+        },
+        "bg-BG" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В момента имате оставащи %1$(remainingBudget)@ от днешния администраторски бюджет."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualment us queden %1$(remainingBudget)@ del pressupost d’administrador d’avui."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuálně vám zbývá %1$(remainingBudget)@ z dnešního administrátorského rozpočtu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har i øjeblikket %1$(remainingBudget)@ tilbage af dagens administratorbudget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast aktuell noch %1$(remainingBudget)@ in Deinem heutigen Admin-Budget."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτήν τη στιγμή σας απομένουν %1$(remainingBudget)@ από το σημερινό όριο διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-AU" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have currently %1$(remainingBudget)@ left in today’s admin budget."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualmente le quedan %1$(remainingBudget)@ del presupuesto de administrador de hoy."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinulla on tällä hetkellä %1$(remainingBudget)@ jäljellä tämän päivän ylläpitäjäbudjetista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous reste actuellement %1$(remainingBudget)@ dans le budget d’administration d’aujourd’hui."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו לך כעת %1$(remainingBudget)@ בתקציב המנהל של היום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के व्यवस्थापक बजट में अभी आपके पास %1$(remainingBudget)@ शेष है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutačno vam je preostalo %1$(remainingBudget)@ u današnjem administratorskom budžetu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelenleg %1$(remainingBudget)@ maradt a mai adminisztrátori keretből."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini Anda masih memiliki %1$(remainingBudget)@ tersisa dalam anggaran admin hari ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento ha ancora %1$(remainingBudget)@ disponibile nel budget amministratore di oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本日の管理者予算は現在%1$(remainingBudget)@残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 관리자 예산에서 현재 %1$(remainingBudget)@이(가) 남아 있습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda masih mempunyai %1$(remainingBudget)@ dalam bajet pentadbir hari ini."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har for øyeblikket %1$(remainingBudget)@ igjen av dagens administratorbudsjett."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt momenteel nog %1$(remainingBudget)@ over in het beheerdersbudget van vandaag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obecnie masz jeszcze %1$(remainingBudget)@ w dzisiejszym budżecie administratora."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste momento, restam %1$(remainingBudget)@ no orçamento de administrador de hoje."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În prezent, mai aveți %1$(remainingBudget)@ din bugetul de administrator de astăzi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сегодня у вас осталось %1$(remainingBudget)@ из бюджета администратора."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentálne vám zostáva %1$(remainingBudget)@ z dnešného rozpočtu správcu."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenutno vam je v današnjem skrbniškem proračunu ostalo še %1$(remainingBudget)@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har för närvarande %1$(remainingBudget)@ kvar av dagens administratörsbudget."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะนี้คุณเหลือ %1$(remainingBudget)@ ในงบประมาณผู้ดูแลระบบของวันนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yönetici bütçenizde şu anda %1$(remainingBudget)@ kaldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наразі у вас залишилося %1$(remainingBudget)@ із сьогоднішнього бюджету адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện bạn còn %1$(remainingBudget)@ trong ngân sách quản trị viên hôm nay."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理员预算目前还剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您今天的管理員預算目前還剩 %1$(remainingBudget)@。"
           }
         }
       }

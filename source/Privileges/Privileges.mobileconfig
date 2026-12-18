@@ -76,6 +76,57 @@
                                 <integer>10</integer>
                                 
                                 <!--
+                                    key:    AdminBudget
+                                    value:  a positive integer
+                                    
+                                    This option specifies the maximum number of minutes per day that a user
+                                    may have administrator privileges. The remaining budget is calculated
+                                    based on the time actually used. For instance, if a user requests
+                                    administrator privileges for 20 minutes but the privileges are revoked
+                                    after 15 minutes, only 15 minutes will be deducted from the budget. If
+                                    the value is set to 0 or is not specified, the option is disabled. The
+                                    maximum value is 1439 (minutes).
+                                
+                                    Please note the following:
+
+                                    - If the date on the Mac is set forward by one or more days, the budget
+                                      resets and starts over for that day.
+                                
+                                    - Unless you set at least ExpirationInterval or ExpirationIntervalMax to a
+                                      value greater than 0, the admin budget is ignored.
+
+                                    - Setting the date back by one or more days does not affect the budget.
+                                      For example, if a user sets their Mac's date to November 6 on November 1
+                                      to get more administrator budget, and then resets it to November 2, they
+                                      can't request admin privileges for November 2 anymore. This is because
+                                      Privileges detects that the budget for November 6 has been exhausted and
+                                      ignores all days prior to that date. Consequently, administrator rights
+                                      cannot be requested again until November 7.
+
+                                    - To prevent users from changing the budget value, enable the Privileges
+                                      system extension.
+                                -->
+                                <key>AdminBudget</key>
+                                <integer>10</integer>
+                                
+                                <!--
+                                    key:    RequiredProcessPaths
+                                    value:  an array of strings, each specifying a path to a binary
+                                  
+                                    Specifies the paths to applications or binaries that are required to
+                                    obtain and use administrator privileges. If at least one of the
+                                    specified processes is running, the user can request administrator
+                                    privileges. Privileges are granted for as long as at least one of these
+                                    processes is running. Once none of the specified processes are running,
+                                    administrator privileges are automatically revoked.
+                                -->
+                                <key>RequiredProcessPaths</key>
+                                <array>
+                                    <string>/System/Library/CoreServices/Installer.app/Contents/MacOS/Installer</string>
+                                    <string>/System/Applications/System Settings.app/Contents/MacOS/System Settings</string>
+                                </array>
+                                
+                                <!--
                                     key:    AllowPrivilegeRenewal
                                     value:  a boolean
                                     
@@ -162,7 +213,7 @@
                                     key:    AutoRenewalProcessPaths
                                     value:  an array of strings, each specifying a path to a binary
                                   
-                                    Specifies the paths to applications/binaries that trigger an automatic
+                                    Specifies the paths to applications or binaries that trigger an automatic
                                     renewal of a user's administrator privileges while they are running. At
                                     the specified RenewalNotificationInterval, the PrivilegesAgent checks to
                                     see if the user has one of the specified processes running. If so, the
@@ -285,6 +336,10 @@
                                     provides the current user's user name ($1) and its privileges ("admin"
                                     or "user", $2) as launch arguments. If the application or script does
                                     not exist or is not executable, the launch operation fails silently.
+                                    
+                                    If you leave the path empty, the pop-up button in the Privileges
+									settings will be locked, preventing the user from configuring a
+									post-change action.
                                 -->
                                 <key>PostChangeExecutablePath</key>
                                 <string>/Library/Application Support/Privileges/privileges_changed.sh</string>
@@ -836,6 +891,16 @@
                                     cyBuaXNsIHV0IGFsaXF1aXAgZXggZWEgY29tbW9kbyBjb25zZXF1YXQuICAKCkR1aXMg
                                     YXV0ZW0gdmVsIGV1bSBpcml1cmUgZG9sb3IgaW4=
                                 </data>
+                                
+                                <!--
+                                    key:    UsagePolicyShowAlways
+                                    value:  a boolean
+                                  
+                                    When set to true, the usage policy will be displayed every time the user
+                                    requests administrator privileges, instead of only the first time.
+                                -->
+                                <key>UsagePolicyShowAlways</key>
+                                <true/>
                                                                 								
 								<!--
                                     key:    RemoteLogging
@@ -888,6 +953,20 @@
                                            "timestamp":"2024-11-28T07:20:59Z",
                                            "user":"testuser"
                                         }
+                                
+                                
+                                        key:    WebhookAdditionalHeaderFields
+                                        value:  a dictionary
+                                        
+                                        You may use this dictionary to use additional http header fields for the
+                                        webhook. The dictionary could look like this:
+                                
+                                        <dict>
+                                            <key>X-Custom-HeaderField</key>
+                                            <string>MyValue</string>
+                                            <key>X-Another-Custom-HeaderField</key>
+                                            <string>AnotherValue</string>
+                                        </dict>
                                 
                                 
                                         key:    QueueUnsentEvents
@@ -1034,6 +1113,13 @@
                                         <string>$SERIALNUMBER</string>
                                         <key>name</key>
                                         <string>$COMPUTERNAME</string>
+                                    </dict>
+                                    <key>WebhookAdditionalHeaderFields</key>
+                                    <dict>
+                                        <key>X-Custom-HeaderField</key>
+                                        <string>MyValue</string>
+                                        <key>X-Another-Custom-HeaderField</key>
+                                        <string>AnotherValue</string>
                                     </dict>
                                     
 								</dict>

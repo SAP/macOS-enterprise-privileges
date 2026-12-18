@@ -160,8 +160,6 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
             CFErrorRef commitError = NULL;
             success = CSIdentityCommit(csGroupIdentity, NULL, &commitError);
             
-            // because of some issues that have been reported by users,
-            // we check if the group membership is correct
             if (success) {
                 
                 // update the preboot volume if configured
@@ -186,17 +184,6 @@ OSStatus SecTaskValidateForRequirement(SecTaskRef task, CFStringRef requirement)
                             os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to update preboot volume");
                         }
                     }];
-                }
-                
-                success = (grant == [MTIdentity groupMembershipForUser:userName
-                                                               groupID:kMTAdminGroupID
-                                                                 error:nil
-                                    ]
-                           );
-                
-                if (!success) {
-                    
-                    os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: Failed to verify group membership");
                 }
                 
             } else {

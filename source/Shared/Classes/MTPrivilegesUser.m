@@ -16,7 +16,9 @@
 */
 
 #import "MTPrivilegesUser.h"
+#import "MTPrivileges.h"
 #import "MTAgentConnection.h"
+#import "MTProcessDetails.h"
 #import "Constants.h"
 #import <SystemConfiguration/SystemConfiguration.h>
 #import <pwd.h>
@@ -334,6 +336,167 @@
     }
     
     return userIsExcluded;
+}
+
+- (BOOL)policyAccepted
+{
+    MTPrivileges *privilegesApp = [[MTPrivileges alloc] init];
+    BOOL accepted = ([privilegesApp policyBanner]) ? NO : YES;
+    
+    if (!accepted) {
+        
+        if ([_appGroupDefaults objectForKey:kMTDefaultsUsagePolicyAcceptedKey]) {
+            
+            accepted = [_appGroupDefaults boolForKey:kMTDefaultsUsagePolicyAcceptedKey];
+            
+        } else {
+            
+            // Because our Dock Tile plugin cannot access our group container we also
+            // check ~/Library/Preferences/corp.sap.privileges.docktileplugin which the
+            // Dock Tile plugin can read. This is the only app setting the Dock needs
+            // access to.
+            NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
+            
+            if ([privilegesSharedDefaults objectForKey:kMTDefaultsUsagePolicyAcceptedKey]) {
+                
+                accepted = [privilegesSharedDefaults boolForKey:kMTDefaultsUsagePolicyAcceptedKey];
+            }
+        }
+    }
+    
+    return accepted;
+}
+
+- (void)setPolicyAccepted:(BOOL)accepted
+{
+    // Because our Dock Tile plugin can't access our group container, and
+    // because of a bug in macOS 15, it can't access the application's
+    // container directory either, the application needs a sandbox exception to
+    // write values to ~/Library/Preferences/corp.sap.privileges.docktileplugin,
+    // which the Dock Tile plugin can then read.
+    NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
+    
+    if (accepted) {
+        
+        [_appGroupDefaults setBool:accepted forKey:kMTDefaultsUsagePolicyAcceptedKey];
+        [privilegesSharedDefaults setBool:accepted forKey:kMTDefaultsUsagePolicyAcceptedKey];
+        
+    } else {
+        
+        [_appGroupDefaults removeObjectForKey:kMTDefaultsUsagePolicyAcceptedKey];
+        [privilegesSharedDefaults removeObjectForKey:kMTDefaultsUsagePolicyAcceptedKey];
+    }
+}
+
+- (BOOL)hasExpiredAdminBudget
+{
+    BOOL isExpired = NO;
+    
+    if ([_appGroupDefaults objectForKey:kMTDefaultsAdminBudgetExpiredKey]) {
+        
+        isExpired = [_appGroupDefaults boolForKey:kMTDefaultsAdminBudgetExpiredKey];
+        
+    } else {
+        
+        // Because our Dock Tile plugin cannot access our group container we also
+        // check ~/Library/Preferences/corp.sap.privileges.docktileplugin which the
+        // Dock Tile plugin can read. This is the only app setting the Dock needs
+        // access to.
+        NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
+        
+        if ([privilegesSharedDefaults objectForKey:kMTDefaultsAdminBudgetExpiredKey]) {
+
+            isExpired = [privilegesSharedDefaults boolForKey:kMTDefaultsAdminBudgetExpiredKey];
+        }
+    }
+        
+    return isExpired;
+}
+
+- (void)setExpiredAdminBudget:(BOOL)isExpired
+{
+    // Because our Dock Tile plugin can't access our group container, and
+    // because of a bug in macOS 15, it can't access the application's
+    // container directory either, the application needs a sandbox exception to
+    // write values to ~/Library/Preferences/corp.sap.privileges.docktileplugin,
+    // which the Dock Tile plugin can then read.
+    NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
+
+    if (isExpired) {
+        
+        [_appGroupDefaults setBool:isExpired forKey:kMTDefaultsAdminBudgetExpiredKey];
+        [privilegesSharedDefaults setBool:isExpired forKey:kMTDefaultsAdminBudgetExpiredKey];
+        
+    } else {
+        
+        [_appGroupDefaults removeObjectForKey:kMTDefaultsAdminBudgetExpiredKey];
+        [privilegesSharedDefaults removeObjectForKey:kMTDefaultsAdminBudgetExpiredKey];
+    }
+}
+
+- (void)remainingAdminBudgetWithReply:(void (^)(NSInteger remainingBudget, BOOL success))reply
+{
+    [_agentConnection connectToAgentWithExportedObject:nil
+                                andExecuteCommandBlock:^{
+        
+        [[[self->_agentConnection connection] remoteObjectProxyWithErrorHandler:^(NSError *error) {
+            
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to connect to agent: %{public}@", error);
+            if (reply) { reply(-1, NO); }
+            
+        }] remainingBudgetWithReply:^(NSInteger remainingBudget) {
+         
+            if (reply) { reply(remainingBudget, YES); }
+        }];
+    }];
+}
+
+- (BOOL)requiredProcessIsRunning
+{
+    BOOL isRunning = NO;
+    
+    MTPrivileges *privilegesApp = [[MTPrivileges alloc] init];
+    NSArray *processPaths = [privilegesApp requiredProcessPaths];
+    
+    if ([processPaths count] > 0) {
+
+        NSSet *pathSet = [NSSet setWithArray:processPaths];
+            
+        // get the running processes
+        NSArray *processList = [MTProcessDetails processListWithUserName:[self userName]];
+
+        for (NSDictionary *process in processList) {
+            
+            if ([pathSet containsObject:process[@"path"]]) {
+                
+                isRunning = YES;
+                break;
+            }
+        }
+        
+    } else {
+        
+        isRunning = YES;
+    }
+    
+    return isRunning;
+}
+
+- (void)requiredProcessIsRunningWithReply:(void (^)(BOOL isRunning, BOOL success))reply
+{
+    [_agentConnection connectToAgentWithExportedObject:nil
+                                andExecuteCommandBlock:^{
+        
+        [[[self->_agentConnection connection] remoteObjectProxyWithErrorHandler:^(NSError *error) {
+            
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_FAULT, "SAPCorp: Failed to connect to agent: %{public}@", error);
+            if (reply) { reply(NO, NO); }
+            
+        }] requiredProcessRunningWithReply:^(BOOL isRunning) {
+       
+            if (reply) { reply(isRunning, YES); }
+        }];
+    }];
 }
 
 @end

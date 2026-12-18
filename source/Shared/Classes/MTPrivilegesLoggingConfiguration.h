@@ -53,6 +53,12 @@
 - (NSDictionary*)webhookCustomData;
 
 /*!
+ @method        webhookAdditionalHeaderFields
+ @abstract      Get the additional header fields configured for webhooks.
+ */
+- (NSDictionary*)webhookAdditionalHeaderFields;
+
+/*!
  @method        syslogOptions
  @abstract      Get the options configured for syslog.
  @discussion    Returns an MTSyslogOptions object initialized with the configured options.

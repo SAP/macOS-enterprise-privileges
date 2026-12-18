@@ -124,7 +124,7 @@
 
         // make sure the string does not exceed the allowed length
         if (maxLength > 0 && [cleanedString length] > maxLength) {
-            cleanedString = [cleanedString substringToIndex:(maxLength - 1)];
+            cleanedString = [cleanedString substringToIndex:maxLength];
         }
     }
     

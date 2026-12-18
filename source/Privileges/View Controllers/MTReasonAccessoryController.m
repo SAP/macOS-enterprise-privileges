@@ -43,54 +43,59 @@
     if ([privilegesApp reasonRequired]) {
         
         NSArray *predefinedReasons = [privilegesApp predefinedReasons];
-    
-        if (predefinedReasons && [predefinedReasons count] > 0) {
-            
-            NSString *languageCode = [[NSLocale currentLocale] languageCode];
-            
-            for (NSDictionary *aReason in predefinedReasons) {
-
-                if ([aReason isKindOfClass:[NSDictionary class]]) {
-                    
-                    NSString *localizedReasonString = [aReason objectForKey:languageCode];
-                    if (!localizedReasonString) { localizedReasonString = [aReason objectForKey:@"default"]; }
-                    if (!localizedReasonString) { localizedReasonString = [aReason objectForKey:@"en"]; }
-                    
-                    if (localizedReasonString) {
-                        
-                        [[_predefinedReasonsButton menu] addItemWithTitle:localizedReasonString
-                                                                   action:nil
-                                                            keyEquivalent:@""
-                        ];
-                    }
-                }
-            }
-            
-            if ([[[_predefinedReasonsButton menu] itemArray] count] > 0) {
+        BOOL predefinedOnly = [privilegesApp useStrictPredefinedReasons];
                 
-                if ([privilegesApp useStrictPredefinedReasons]) {
+        NSString *languageCode = [[NSLocale currentLocale] languageCode];
+        
+        for (id reasonObject in predefinedReasons) {
+            
+            if ([reasonObject isKindOfClass:[NSDictionary class]]) {
+                
+                NSDictionary *aReason = (NSDictionary*)reasonObject;
+                id localizedReasonObject = [aReason objectForKey:languageCode];
+                
+                if (!localizedReasonObject) { localizedReasonObject = [aReason objectForKey:@"default"]; }
+                if (!localizedReasonObject) { localizedReasonObject = [aReason objectForKey:@"en"]; }
+                
+                if ([localizedReasonObject isKindOfClass:[NSString class]] &&
+                    [(NSString*)localizedReasonObject length] > 0) {
                     
-                    [_reasonTextField setHidden:YES];
-                    
-                } else {
-                    
-                    NSMenuItem *otherMenuItem = [[NSMenuItem alloc] init];
-                    [otherMenuItem setTitle:NSLocalizedString(@"otherMenuEntry", nil)];
-                    [otherMenuItem setAction:nil];
-                    [otherMenuItem setTarget:self];
-                    [otherMenuItem setKeyEquivalent:@""];
-                    [otherMenuItem setTag:1000];
-                    
-                    [[_predefinedReasonsButton menu] addItem:otherMenuItem];
-                    
-                    // select the "Other…" menu entry to make sure people cannot
-                    // just click "Request Privileges" without actually selecting
-                    // a reason for getting admin rights.
-                    [_predefinedReasonsButton selectItemWithTag:1000];
+                    [[_predefinedReasonsButton menu] addItemWithTitle:localizedReasonObject
+                                                               action:nil
+                                                        keyEquivalent:@""
+                    ];
                 }
-
-                [_predefinedReasonsButton setHidden:NO];
             }
+        }
+            
+        if ([[[_predefinedReasonsButton menu] itemArray] count] > 0) {
+            
+            if (predefinedOnly) {
+                
+                [_reasonTextField setHidden:YES];
+                
+            } else {
+                
+                NSMenuItem *otherMenuItem = [[NSMenuItem alloc] init];
+                [otherMenuItem setTitle:NSLocalizedString(@"otherMenuEntry", nil)];
+                [otherMenuItem setAction:nil];
+                [otherMenuItem setTarget:self];
+                [otherMenuItem setKeyEquivalent:@""];
+                [otherMenuItem setTag:1000];
+                
+                [[_predefinedReasonsButton menu] addItem:otherMenuItem];
+                
+                // select the "Other…" menu entry to make sure people cannot
+                // just click "Request Privileges" without actually selecting
+                // a reason for getting admin rights.
+                [_predefinedReasonsButton selectItemWithTag:1000];
+            }
+            
+            [_predefinedReasonsButton setHidden:NO];
+            
+        } else if (predefinedOnly) {
+            
+            os_log_with_type(OS_LOG_DEFAULT, OS_LOG_TYPE_ERROR, "SAPCorp: No valid predefined reasons are configured");
         }
     }
     

@@ -198,7 +198,7 @@
     // lower then the maximum expiration time
     if (interval >= 0) {
 
-        if (intervalMax > 0 && interval > intervalMax) { interval = intervalMax; }
+        if (intervalMax > 0 && (interval > intervalMax || interval == 0)) { interval = intervalMax; }
         returnValue = interval;
     
     // it seems like there's no expiration interval configured/selected,
@@ -716,53 +716,49 @@
     return bannerString;
 }
 
-- (BOOL)policyAccepted
+- (BOOL)policyBannerShowAlways
 {
-    BOOL accepted = ([self policyBanner]) ? NO : YES;
-    
-    if (!accepted) {
-        
-        if ([_appGroupDefaults objectForKey:kMTDefaultsUsagePolicyAcceptedKey]) {
-            
-            accepted = [_appGroupDefaults boolForKey:kMTDefaultsUsagePolicyAcceptedKey];
-            
-        } else {
-            
-            // Because our Dock Tile plugin cannot access our group container we also
-            // check ~/Library/Preferences/corp.sap.privileges.docktileplugin which the
-            // Dock Tile plugin can read. This is the only app setting the Dock needs
-            // access to.
-            NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
-            
-            if ([privilegesSharedDefaults objectForKey:kMTDefaultsUsagePolicyAcceptedKey]) {
-                
-                accepted = [privilegesSharedDefaults boolForKey:kMTDefaultsUsagePolicyAcceptedKey];
-            }
-        }
-    }
-    
-    return accepted;
+    return ([_userDefaults objectIsForcedForKey:kMTDefaultsUsagePolicyShowAlwaysKey] && [_userDefaults boolForKey:kMTDefaultsUsagePolicyShowAlwaysKey]);
 }
 
-- (void)setPolicyAccepted:(BOOL)accepted
+- (NSUInteger)adminBudget
 {
-    // Because our Dock Tile plugin can't access our group container, and
-    // because of a bug in macOS 15, it can't access the application's
-    // container directory either, the application needs a sandbox exception to
-    // write values to ~/Library/Preferences/corp.sap.privileges.docktileplugin,
-    // which the Dock Tile plugin can then read.
-    NSUserDefaults *privilegesSharedDefaults = [[NSUserDefaults alloc] initWithSuiteName:kMTDockTilePluginBundleIdentifier];
+    NSInteger dailyBudget = kMTAdminBudgetDefault;
     
-    if (accepted) {
+    BOOL allowsUnlimitedAdmin = YES;
+    
+    // check if an expiration interval is forced
+    if ([_userDefaults objectIsForcedForKey:kMTDefaultsExpirationIntervalKey]) {
         
-        [_appGroupDefaults setBool:accepted forKey:kMTDefaultsUsagePolicyAcceptedKey];
-        [privilegesSharedDefaults setBool:accepted forKey:kMTDefaultsUsagePolicyAcceptedKey];
-        
-    } else {
-        
-        [_appGroupDefaults removeObjectForKey:kMTDefaultsUsagePolicyAcceptedKey];
-        [privilegesSharedDefaults removeObjectForKey:kMTDefaultsUsagePolicyAcceptedKey];
+        NSInteger interval = [_userDefaults integerForKey:kMTDefaultsExpirationIntervalKey];
+        allowsUnlimitedAdmin = (interval == 0);
     }
+    
+    if (allowsUnlimitedAdmin && [_userDefaults objectIsForcedForKey:kMTDefaultsExpirationIntervalMaxKey]) {
+        
+        NSInteger interval = [_userDefaults integerForKey:kMTDefaultsExpirationIntervalMaxKey];
+        allowsUnlimitedAdmin = (interval == 0);
+    }
+    
+    if (!allowsUnlimitedAdmin) {
+        
+        if ([_userDefaults objectIsForcedForKey:kMTDefaultsAdminBudgetKey]) { dailyBudget = [_userDefaults integerForKey:kMTDefaultsAdminBudgetKey]; }
+        if (dailyBudget < kMTAdminBudgetDefault || dailyBudget >= kMTAdminBudgetMax) { dailyBudget = kMTAdminBudgetDefault; }
+    }
+    
+    return dailyBudget;
+}
+
+- (NSArray*)requiredProcessPaths
+{
+    NSArray *paths = nil;
+    
+    if ([_userDefaults objectIsForcedForKey:kMTDefaultsRequiredProcessPathsKey]) {
+        
+        paths = [_userDefaults arrayForKey:kMTDefaultsRequiredProcessPathsKey];
+    }
+    
+    return paths;
 }
 
 + (NSString *)stringForDuration:(double)duration localized:(BOOL)localized naturalScale:(BOOL)naturalScale

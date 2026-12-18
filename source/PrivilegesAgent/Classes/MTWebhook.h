@@ -44,6 +44,7 @@
 @property (nonatomic, strong, readwrite) NSString *reason;
 @property (nonatomic, strong, readwrite) NSDate *expirationDate;
 @property (nonatomic, strong, readwrite) NSDictionary *customData;
+@property (nonatomic, strong, readwrite) NSDictionary *additionalHeaderFields;
 @property (nonatomic, strong, readwrite) MTPrivilegesUser *privilegesUser;
 @property (nonatomic, strong, readonly) NSDate *timeStamp;
 @property (assign) BOOL delayed;

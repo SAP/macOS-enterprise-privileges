@@ -207,7 +207,7 @@
         tempMessageString = [tempMessageString stringByAppendingString:@"\n"];
     }
     
-    NSInteger messageLength = [tempMessageString lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    NSUInteger messageLength = [tempMessageString lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
 
     if (messageLength > _maxSize) {
         
@@ -218,10 +218,22 @@
         
         NSData *originalMessageData = [tempMessageString dataUsingEncoding:NSUTF8StringEncoding];
         const char *originalMessageBytes = [originalMessageData bytes];
-        NSData *truncatedMessageData = [NSData dataWithBytes:originalMessageBytes length:targetLength];
+        
+        // make sure we don't split a multi-byte utf-8 character.
+        NSUInteger safeLength = targetLength;
+
+        while (safeLength > 0 &&
+               safeLength < [originalMessageData length] &&
+               (originalMessageBytes[safeLength] & 0xC0) == 0x80) {
+            
+            safeLength--;
+        }
+        
+        NSData *truncatedMessageData = [NSData dataWithBytes:originalMessageBytes length:safeLength];
+        
         NSString *truncatedString = [[NSString alloc] initWithData:truncatedMessageData encoding:NSUTF8StringEncoding];
         tempMessageString = truncatedString;
-        messageLength = targetLength;
+        messageLength = safeLength;
         
         // if we use non-transparent framing, make sure we add a newline again at the end
         if (_format == MTSyslogMessageFormatNonTransparentFraming) {
@@ -231,7 +243,8 @@
     
     // if we use octet counting, make sure the message starts with the message length
     if (_format == MTSyslogMessageFormatOctetCounting) {
-        tempMessageString = [NSString stringWithFormat:@"%ld %@", messageLength, tempMessageString];
+        
+        tempMessageString = [NSString stringWithFormat:@"%lu %@", (unsigned long)messageLength, tempMessageString];
     }
     
     returnValue = tempMessageString;

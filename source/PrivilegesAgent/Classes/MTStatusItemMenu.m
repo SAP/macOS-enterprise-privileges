@@ -53,14 +53,29 @@
     if (hasAdminPrivileges) {
 
         [[self itemWithTag:1000] setTitle:NSLocalizedStringFromTable(@"revertMenuItem", @"LocalizableMenu", nil)];
+        [[self itemWithTag:1000] setEnabled:![[privilegesApp currentUser] useIsRestricted]];
         
     } else {
 
         [[self itemWithTag:1000] setTitle:NSLocalizedStringFromTable(@"requestMenuItem", @"LocalizableMenu", nil)];
+        [[self itemWithTag:1000] setEnabled:!(
+                                              [[privilegesApp currentUser] useIsRestricted] ||
+                                              [[privilegesApp currentUser] hasExpiredAdminBudget] ||
+                                              ![[privilegesApp currentUser] requiredProcessIsRunning]
+                                              )
+        ];
     }
-        
-    [[self itemWithTag:1000] setEnabled:![[privilegesApp currentUser] useIsRestricted]];
-    [[self itemWithTag:2000] setAlternate:(hasAdminPrivileges && [privilegesApp privilegeRenewalAllowed] && [privilegesApp expirationInterval] > 0 && ![[privilegesApp currentUser] hasUnexpectedPrivilegeState])];
+            
+    [[self itemWithTag:2000] setAlternate:(
+                                           [[self itemWithTag:1000] isEnabled] &&
+                                           hasAdminPrivileges &&
+                                           ![[privilegesApp currentUser] hasExpiredAdminBudget] &&
+                                           [[privilegesApp currentUser] requiredProcessIsRunning] &&
+                                           [privilegesApp privilegeRenewalAllowed] &&
+                                           [privilegesApp expirationInterval] > 0 &&
+                                           ![[privilegesApp currentUser] hasUnexpectedPrivilegeState]
+                                           )
+    ];
     [[self itemWithTag:2000] setHidden:![[self itemWithTag:2000] isAlternate]];
 }
 

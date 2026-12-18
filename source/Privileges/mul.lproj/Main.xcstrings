@@ -4111,6 +4111,19 @@
         }
       }
     },
+    "dCp-cG-xQN.title" : {
+      "comment" : "Class = \"NSTextFieldCell\"; title = \"adminBudgetText\"; ObjectID = \"dCp-cG-xQN\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "adminBudgetText"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "dRJ-4n-Yzg.title" : {
       "comment" : "Class = \"NSMenuItem\"; title = \"Undo\"; ObjectID = \"dRJ-4n-Yzg\";",
       "extractionState" : "extracted_with_value",

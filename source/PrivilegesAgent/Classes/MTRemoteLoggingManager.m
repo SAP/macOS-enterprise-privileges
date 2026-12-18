@@ -78,6 +78,7 @@
                 if (webhookURLString) { webhookURL = [NSURL URLWithString:webhookURLString]; }
                     
                 MTWebhook *webhookObject = [[MTWebhook alloc] initWithURL:webhookURL];
+                [webhookObject setAdditionalHeaderFields:[remoteLoggingConfiguration webhookAdditionalHeaderFields]];
                 _loggingObject = webhookObject;
                 
                 _serverType = kMTRemoteLoggingServerTypeWebhook;

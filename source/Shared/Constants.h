@@ -37,6 +37,7 @@
 #define kMTDiskutilPath                             @"/usr/sbin/diskutil"
 #define kMTspctlPath                                @"/usr/sbin/spctl"
 #define kMTUsagePolicyFileBasePath                  @"/Library/Application Support/Privileges/Policy"
+#define kMTAdminBudgetStateFilePathSuffix           @"Library/Application Support/corp.sap.privileges/AdminBudget.state"
 
 #define kMTAdminGroupID                             80
 #define kMTExpirationDefault                        20
@@ -49,6 +50,8 @@
 #define kMTQueuedEventsTreatAsDelayedInterval       5
 #define kMTRenewalNotificationIntervalDefault       1
 #define kMTMaximumPolicySize                        5242880
+#define kMTAdminBudgetDefault                       0
+#define kMTAdminBudgetMax                           1439
 
 #define kMTEnforcedPrivilegeTypeNone                @"none"
 #define kMTEnforcedPrivilegeTypeAdmin               @"admin"
@@ -86,6 +89,7 @@
 #define kMTDefaultsRemoteLoggingSyslogFormatKey             @"MessageFormat"
 #define kMTDefaultsRemoteLoggingSyslogSDKey                 @"StructuredData"
 #define kMTDefaultsRemoteLoggingWebhookDataKey              @"WebhookCustomData"
+#define kMTDefaultsRemoteLoggingWebhookHeaderFieldsKey      @"WebhookAdditionalHeaderFields"
 #define kMTDefaultsRemoteLoggingQueueEventsKey              @"QueueUnsentEvents"
 #define kMTDefaultsRemoteLoggingQueuedEventsMaxKey          @"QueuedEventsMax"
 #define kMTDefaultsHideOtherWindowsKey                      @"HideOtherWindows"
@@ -126,6 +130,12 @@
 #define kMTDefaultsEnableSystemExtensionKey                 @"EnableSystemExtension"
 #define kMTDefaultsUsagePolicyKey                           @"UsagePolicy"
 #define kMTDefaultsUsagePolicyAcceptedKey                   @"UsagePolicyAccepted"
+#define kMTDefaultsUsagePolicyShowAlwaysKey                 @"UsagePolicyShowAlways"
+#define kMTDefaultsAdminBudgetKey                           @"AdminBudget"
+#define kMTDefaultsUsedAdminBudgetKey                       @"UsedAdminBudget"
+#define kMTDefaultsAdminBudgetDateKey                       @"AdminBudgetDate"
+#define kMTDefaultsAdminBudgetExpiredKey                    @"AdminBudgetExpired"
+#define kMTDefaultsRequiredProcessPathsKey                  @"RequiredProcessPaths"
 
 // NSNotification
 #define kMTNotificationNamePrivilegesDidChange      @"corp.sap.privileges.PrivilegesDidChange"
@@ -135,6 +145,7 @@
 #define kMTNotificationActionIdentifierRenew        @"corp.sap.privileges.action.renew"
 #define kMTNotificationNameAdminGroupDidChange      @"corp.sap.privileges.AdminGroupDidChange"
 #define kMTNotificationNameScreenIsLocked           @"com.apple.screenIsLocked"
+#define kMTNotificationNameProcessStateDidChange    @"corp.sap.privileges.ProcessStateDidChange"
 
 // NSNotification user info keys
 #define kMTNotificationKeyTimeLeft                  @"TimeLeft"

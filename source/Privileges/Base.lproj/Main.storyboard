@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25095" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25098" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25095"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25098"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
@@ -56,7 +56,7 @@
                                         <menuItem isSeparatorItem="YES" id="kCx-OE-vgT"/>
                                         <menuItem title="Quit Privileges" keyEquivalent="q" id="4sb-4s-VLi">
                                             <connections>
-                                                <action selector="terminateApp:" target="Ady-hI-5gd" id="Cbf-4P-1oN"/>
+                                                <action selector="terminateApp:" target="Voe-Tx-rLC" id="OyH-ZS-n1a"/>
                                             </connections>
                                         </menuItem>
                                     </items>
@@ -468,103 +468,212 @@
             <objects>
                 <viewController id="MRN-Az-qZC" customClass="MTSettingsPrivilegesController" sceneMemberID="viewController">
                     <view key="view" id="O7T-OX-Z1b">
-                        <rect key="frame" x="0.0" y="0.0" width="480" height="524"/>
+                        <rect key="frame" x="0.0" y="0.0" width="480" height="529"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="MQF-rL-q3r">
                                 <rect key="frame" x="25" y="337" width="430" height="5"/>
                             </box>
-                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pHu-Hk-UNY">
-                                <rect key="frame" x="23" y="462" width="434" height="42"/>
-                                <textFieldCell key="cell" controlSize="small" allowsUndo="NO" id="DAL-x6-96Y">
-                                    <font key="font" metaFont="smallSystem"/>
-                                    <string key="title">Administrator privileges granted by this application expire after a certain time. Please use the menu below to select the time after which the administrator privileges should expire.</string>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="L5j-k5-xyY">
-                                <rect key="frame" x="25" y="401" width="398" height="41"/>
+                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="20" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RbV-fU-i73">
+                                <rect key="frame" x="25" y="360" width="430" height="144"/>
                                 <subviews>
-                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="HN1-EZ-wPg">
-                                        <rect key="frame" x="0.0" y="17" width="398" height="24"/>
+                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="kSA-B1-j4L">
+                                        <rect key="frame" x="0.0" y="0.0" width="430" height="144"/>
                                         <subviews>
-                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="B0c-0u-B55">
-                                                <rect key="frame" x="-2" y="4" width="192" height="16"/>
-                                                <textFieldCell key="cell" lineBreakMode="clipping" title="Administrator privileges expire:" id="RJJ-AF-o6j">
-                                                    <font key="font" usesAppearanceFont="YES"/>
+                                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pHu-Hk-UNY">
+                                                <rect key="frame" x="-2" y="102" width="434" height="42"/>
+                                                <textFieldCell key="cell" controlSize="small" allowsUndo="NO" id="DAL-x6-96Y">
+                                                    <font key="font" metaFont="smallSystem"/>
+                                                    <string key="title">Administrator privileges granted by this application expire after a certain time. Please use the menu below to select the time after which the administrator privileges should expire.</string>
                                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                 </textFieldCell>
                                             </textField>
-                                            <popUpButton verticalHuggingPriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="zB9-k9-dmr">
-                                                <rect key="frame" x="198" y="0.0" width="200" height="24"/>
-                                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" autoenablesItems="NO" id="lRs-v5-jer">
-                                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
-                                                    <font key="font" usesAppearanceFont="YES"/>
-                                                    <menu key="menu" autoenablesItems="NO" id="yF2-G9-59V"/>
-                                                </popUpButtonCell>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="200" id="tbQ-4h-tOA"/>
-                                                </constraints>
-                                                <connections>
-                                                    <action selector="setRemovalInterval:" target="MRN-Az-qZC" id="6Ct-pW-A7X"/>
-                                                </connections>
-                                            </popUpButton>
+                                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="L5j-k5-xyY">
+                                                <rect key="frame" x="0.0" y="41" width="398" height="41"/>
+                                                <subviews>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="HN1-EZ-wPg">
+                                                        <rect key="frame" x="0.0" y="17" width="398" height="24"/>
+                                                        <subviews>
+                                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="B0c-0u-B55">
+                                                                <rect key="frame" x="-2" y="4" width="192" height="16"/>
+                                                                <textFieldCell key="cell" lineBreakMode="clipping" title="Administrator privileges expire:" id="RJJ-AF-o6j">
+                                                                    <font key="font" usesAppearanceFont="YES"/>
+                                                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                </textFieldCell>
+                                                            </textField>
+                                                            <popUpButton verticalHuggingPriority="1000" translatesAutoresizingMaskIntoConstraints="NO" id="zB9-k9-dmr">
+                                                                <rect key="frame" x="198" y="0.0" width="200" height="24"/>
+                                                                <popUpButtonCell key="cell" type="push" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" borderStyle="borderAndBezel" imageScaling="proportionallyDown" inset="2" autoenablesItems="NO" id="lRs-v5-jer">
+                                                                    <behavior key="behavior" lightByBackground="YES" lightByGray="YES"/>
+                                                                    <font key="font" usesAppearanceFont="YES"/>
+                                                                    <menu key="menu" autoenablesItems="NO" id="yF2-G9-59V"/>
+                                                                </popUpButtonCell>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="200" id="tbQ-4h-tOA"/>
+                                                                </constraints>
+                                                                <connections>
+                                                                    <action selector="setRemovalInterval:" target="MRN-Az-qZC" id="6Ct-pW-A7X"/>
+                                                                </connections>
+                                                            </popUpButton>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="zB9-k9-dmr" secondAttribute="trailing" id="A37-x4-jDC"/>
+                                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="top" secondItem="HN1-EZ-wPg" secondAttribute="top" id="Gpm-tQ-cU5"/>
+                                                            <constraint firstItem="B0c-0u-B55" firstAttribute="leading" secondItem="HN1-EZ-wPg" secondAttribute="leading" id="Jh4-qE-dls"/>
+                                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="firstBaseline" secondItem="B0c-0u-B55" secondAttribute="firstBaseline" id="WZa-3Q-0ve"/>
+                                                            <constraint firstAttribute="bottom" secondItem="zB9-k9-dmr" secondAttribute="bottom" id="fr9-rW-0bQ"/>
+                                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="leading" secondItem="B0c-0u-B55" secondAttribute="trailing" constant="10" id="iCq-9F-q4W"/>
+                                                        </constraints>
+                                                    </customView>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="U9Z-C2-wvx">
+                                                        <rect key="frame" x="0.0" y="0.0" width="256" height="17"/>
+                                                        <subviews>
+                                                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="bt6-Mx-YQ3">
+                                                                <rect key="frame" x="0.0" y="-4" width="15" height="23"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="width" constant="15" id="OCf-VJ-LP1"/>
+                                                                    <constraint firstAttribute="height" constant="15" id="lmb-78-yzC"/>
+                                                                </constraints>
+                                                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="checkmark.seal.fill" catalog="system" id="uX9-mP-hAE"/>
+                                                            </imageView>
+                                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="eTs-tl-Tn5">
+                                                                <rect key="frame" x="16" y="1" width="242" height="14"/>
+                                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" enabled="NO" title="This setting has been configured by a profile." usesSingleLineMode="YES" id="RN8-jG-u9K">
+                                                                    <font key="font" metaFont="smallSystem"/>
+                                                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                </textFieldCell>
+                                                                <connections>
+                                                                    <binding destination="MRN-Az-qZC" name="value" keyPath="configuredByProfileLabel" id="Jyt-aL-Jif">
+                                                                        <dictionary key="options">
+                                                                            <bool key="NSAllowsEditingMultipleValuesSelection" value="NO"/>
+                                                                        </dictionary>
+                                                                    </binding>
+                                                                </connections>
+                                                            </textField>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstAttribute="trailing" secondItem="eTs-tl-Tn5" secondAttribute="trailing" id="1tz-9f-X7B"/>
+                                                            <constraint firstItem="eTs-tl-Tn5" firstAttribute="leading" secondItem="bt6-Mx-YQ3" secondAttribute="trailing" constant="3" id="90I-EL-yYx"/>
+                                                            <constraint firstItem="bt6-Mx-YQ3" firstAttribute="leading" secondItem="U9Z-C2-wvx" secondAttribute="leading" id="SLa-ai-n4a"/>
+                                                            <constraint firstItem="bt6-Mx-YQ3" firstAttribute="top" secondItem="U9Z-C2-wvx" secondAttribute="top" constant="2" id="XPV-A0-TMk"/>
+                                                            <constraint firstItem="eTs-tl-Tn5" firstAttribute="centerY" secondItem="bt6-Mx-YQ3" secondAttribute="centerY" id="Z7w-LY-b0y"/>
+                                                            <constraint firstAttribute="bottom" secondItem="bt6-Mx-YQ3" secondAttribute="bottom" id="nJ2-vx-6bC"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <binding destination="MRN-Az-qZC" name="hidden" keyPath="removalIntervalIsForced" id="tR8-KB-DUg">
+                                                                <dictionary key="options">
+                                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
+                                                                </dictionary>
+                                                            </binding>
+                                                        </connections>
+                                                    </customView>
+                                                </subviews>
+                                                <visibilityPriorities>
+                                                    <integer value="1000"/>
+                                                    <integer value="1000"/>
+                                                </visibilityPriorities>
+                                                <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                </customSpacing>
+                                            </stackView>
+                                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4U7-SR-KQ0">
+                                                <rect key="frame" x="0.0" y="0.0" width="343" height="33"/>
+                                                <subviews>
+                                                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="16a-2r-1HU">
+                                                        <rect key="frame" x="0.0" y="17" width="343" height="16"/>
+                                                        <buttonCell key="cell" type="check" title="Allow expiring administrator privileges to be renewed" bezelStyle="regularSquare" imagePosition="left" inset="2" id="1Ov-sf-FS8">
+                                                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                                            <font key="font" metaFont="system"/>
+                                                        </buttonCell>
+                                                        <connections>
+                                                            <action selector="setPrivilegeRenewalAllowed:" target="MRN-Az-qZC" id="Evi-78-0PH"/>
+                                                        </connections>
+                                                    </button>
+                                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="zqt-WD-Z6f">
+                                                        <rect key="frame" x="0.0" y="0.0" width="256" height="17"/>
+                                                        <subviews>
+                                                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Kld-15-6jb">
+                                                                <rect key="frame" x="0.0" y="-4" width="15" height="23"/>
+                                                                <constraints>
+                                                                    <constraint firstAttribute="height" constant="15" id="KOI-e0-0HF"/>
+                                                                    <constraint firstAttribute="width" constant="15" id="WqE-B9-3o7"/>
+                                                                </constraints>
+                                                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="checkmark.seal.fill" catalog="system" id="S8C-CZ-8NH"/>
+                                                            </imageView>
+                                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="8Xs-WS-1Mz">
+                                                                <rect key="frame" x="16" y="1" width="242" height="14"/>
+                                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" enabled="NO" title="This setting has been configured by a profile." usesSingleLineMode="YES" id="4Yg-iq-7FO">
+                                                                    <font key="font" metaFont="smallSystem"/>
+                                                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                </textFieldCell>
+                                                                <connections>
+                                                                    <binding destination="MRN-Az-qZC" name="value" keyPath="configuredByProfileLabel" id="CGr-Hm-i5P">
+                                                                        <dictionary key="options">
+                                                                            <bool key="NSAllowsEditingMultipleValuesSelection" value="NO"/>
+                                                                        </dictionary>
+                                                                    </binding>
+                                                                </connections>
+                                                            </textField>
+                                                        </subviews>
+                                                        <constraints>
+                                                            <constraint firstItem="Kld-15-6jb" firstAttribute="leading" secondItem="zqt-WD-Z6f" secondAttribute="leading" id="7vN-Ll-l4I"/>
+                                                            <constraint firstAttribute="bottom" secondItem="Kld-15-6jb" secondAttribute="bottom" id="8rF-DK-L8a"/>
+                                                            <constraint firstItem="8Xs-WS-1Mz" firstAttribute="leading" secondItem="Kld-15-6jb" secondAttribute="trailing" constant="3" id="8ze-ii-fKq"/>
+                                                            <constraint firstAttribute="trailing" secondItem="8Xs-WS-1Mz" secondAttribute="trailing" id="GJn-Z4-qXX"/>
+                                                            <constraint firstItem="8Xs-WS-1Mz" firstAttribute="centerY" secondItem="Kld-15-6jb" secondAttribute="centerY" id="k4Z-19-rMk"/>
+                                                            <constraint firstItem="Kld-15-6jb" firstAttribute="top" secondItem="zqt-WD-Z6f" secondAttribute="top" constant="2" id="pTm-08-Xml"/>
+                                                        </constraints>
+                                                        <connections>
+                                                            <binding destination="MRN-Az-qZC" name="hidden" keyPath="renewalIsForced" id="q7I-AH-cki">
+                                                                <dictionary key="options">
+                                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
+                                                                </dictionary>
+                                                            </binding>
+                                                        </connections>
+                                                    </customView>
+                                                </subviews>
+                                                <visibilityPriorities>
+                                                    <integer value="1000"/>
+                                                    <integer value="1000"/>
+                                                </visibilityPriorities>
+                                                <customSpacing>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                    <real value="3.4028234663852886e+38"/>
+                                                </customSpacing>
+                                            </stackView>
                                         </subviews>
                                         <constraints>
-                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="zB9-k9-dmr" secondAttribute="trailing" id="A37-x4-jDC"/>
-                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="top" secondItem="HN1-EZ-wPg" secondAttribute="top" id="Gpm-tQ-cU5"/>
-                                            <constraint firstItem="B0c-0u-B55" firstAttribute="leading" secondItem="HN1-EZ-wPg" secondAttribute="leading" id="Jh4-qE-dls"/>
-                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="firstBaseline" secondItem="B0c-0u-B55" secondAttribute="firstBaseline" id="WZa-3Q-0ve"/>
-                                            <constraint firstAttribute="bottom" secondItem="zB9-k9-dmr" secondAttribute="bottom" id="fr9-rW-0bQ"/>
-                                            <constraint firstItem="zB9-k9-dmr" firstAttribute="leading" secondItem="B0c-0u-B55" secondAttribute="trailing" constant="10" id="iCq-9F-q4W"/>
+                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="L5j-k5-xyY" secondAttribute="trailing" constant="25" id="9gY-W0-yIe"/>
+                                            <constraint firstItem="L5j-k5-xyY" firstAttribute="top" secondItem="pHu-Hk-UNY" secondAttribute="bottom" constant="20" id="ACV-El-9c6"/>
+                                            <constraint firstAttribute="bottom" secondItem="4U7-SR-KQ0" secondAttribute="bottom" id="Kom-vv-ibA"/>
+                                            <constraint firstItem="4U7-SR-KQ0" firstAttribute="leading" secondItem="kSA-B1-j4L" secondAttribute="leading" id="Lzd-Dc-drC"/>
+                                            <constraint firstAttribute="trailing" secondItem="pHu-Hk-UNY" secondAttribute="trailing" id="RT0-bz-um6"/>
+                                            <constraint firstItem="pHu-Hk-UNY" firstAttribute="top" secondItem="kSA-B1-j4L" secondAttribute="top" id="Sen-wl-8ZB"/>
+                                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="4U7-SR-KQ0" secondAttribute="trailing" constant="25" id="W9W-AA-785"/>
+                                            <constraint firstItem="4U7-SR-KQ0" firstAttribute="top" secondItem="L5j-k5-xyY" secondAttribute="bottom" constant="8" id="WwX-oS-3fc"/>
+                                            <constraint firstItem="pHu-Hk-UNY" firstAttribute="leading" secondItem="kSA-B1-j4L" secondAttribute="leading" id="cbD-fw-5up"/>
+                                            <constraint firstItem="L5j-k5-xyY" firstAttribute="leading" secondItem="kSA-B1-j4L" secondAttribute="leading" id="lVJ-5P-Btg"/>
                                         </constraints>
                                     </customView>
-                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="U9Z-C2-wvx">
-                                        <rect key="frame" x="0.0" y="0.0" width="256" height="17"/>
-                                        <subviews>
-                                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="bt6-Mx-YQ3">
-                                                <rect key="frame" x="0.0" y="-4" width="15" height="23"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="width" constant="15" id="OCf-VJ-LP1"/>
-                                                    <constraint firstAttribute="height" constant="15" id="lmb-78-yzC"/>
-                                                </constraints>
-                                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="checkmark.seal.fill" catalog="system" id="uX9-mP-hAE"/>
-                                            </imageView>
-                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="eTs-tl-Tn5">
-                                                <rect key="frame" x="16" y="1" width="242" height="14"/>
-                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" enabled="NO" title="This setting has been configured by a profile." usesSingleLineMode="YES" id="RN8-jG-u9K">
-                                                    <font key="font" metaFont="smallSystem"/>
-                                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
-                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                </textFieldCell>
-                                                <connections>
-                                                    <binding destination="MRN-Az-qZC" name="value" keyPath="configuredByProfileLabel" id="Jyt-aL-Jif">
-                                                        <dictionary key="options">
-                                                            <bool key="NSAllowsEditingMultipleValuesSelection" value="NO"/>
-                                                        </dictionary>
-                                                    </binding>
-                                                </connections>
-                                            </textField>
-                                        </subviews>
-                                        <constraints>
-                                            <constraint firstAttribute="trailing" secondItem="eTs-tl-Tn5" secondAttribute="trailing" id="1tz-9f-X7B"/>
-                                            <constraint firstItem="eTs-tl-Tn5" firstAttribute="leading" secondItem="bt6-Mx-YQ3" secondAttribute="trailing" constant="3" id="90I-EL-yYx"/>
-                                            <constraint firstItem="bt6-Mx-YQ3" firstAttribute="leading" secondItem="U9Z-C2-wvx" secondAttribute="leading" id="SLa-ai-n4a"/>
-                                            <constraint firstItem="bt6-Mx-YQ3" firstAttribute="top" secondItem="U9Z-C2-wvx" secondAttribute="top" constant="2" id="XPV-A0-TMk"/>
-                                            <constraint firstItem="eTs-tl-Tn5" firstAttribute="centerY" secondItem="bt6-Mx-YQ3" secondAttribute="centerY" id="Z7w-LY-b0y"/>
-                                            <constraint firstAttribute="bottom" secondItem="bt6-Mx-YQ3" secondAttribute="bottom" id="nJ2-vx-6bC"/>
-                                        </constraints>
-                                        <connections>
-                                            <binding destination="MRN-Az-qZC" name="hidden" keyPath="removalIntervalIsForced" id="tR8-KB-DUg">
-                                                <dictionary key="options">
-                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
-                                                </dictionary>
-                                            </binding>
-                                        </connections>
-                                    </customView>
+                                    <textField hidden="YES" focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sm2-vz-6ZX">
+                                        <rect key="frame" x="-2" y="0.0" width="434" height="14"/>
+                                        <textFieldCell key="cell" allowsUndo="NO" title="adminBudgetText" id="dCp-cG-xQN">
+                                            <font key="font" metaFont="smallSystem"/>
+                                            <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                            <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                        </textFieldCell>
+                                    </textField>
                                 </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="sm2-vz-6ZX" secondAttribute="trailing" id="Loe-5a-Qll"/>
+                                    <constraint firstAttribute="bottom" secondItem="sm2-vz-6ZX" secondAttribute="bottom" id="avP-2U-O3P"/>
+                                    <constraint firstItem="sm2-vz-6ZX" firstAttribute="leading" secondItem="RbV-fU-i73" secondAttribute="leading" id="xdS-m6-Axr"/>
+                                </constraints>
                                 <visibilityPriorities>
                                     <integer value="1000"/>
                                     <integer value="1000"/>
@@ -652,72 +761,6 @@
                             <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="ape-TO-h4r">
                                 <rect key="frame" x="25" y="201" width="430" height="5"/>
                             </box>
-                            <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="0.0" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4U7-SR-KQ0">
-                                <rect key="frame" x="25" y="360" width="343" height="33"/>
-                                <subviews>
-                                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="16a-2r-1HU">
-                                        <rect key="frame" x="0.0" y="17" width="343" height="16"/>
-                                        <buttonCell key="cell" type="check" title="Allow expiring administrator privileges to be renewed" bezelStyle="regularSquare" imagePosition="left" inset="2" id="1Ov-sf-FS8">
-                                            <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                            <font key="font" metaFont="system"/>
-                                        </buttonCell>
-                                        <connections>
-                                            <action selector="setPrivilegeRenewalAllowed:" target="MRN-Az-qZC" id="Evi-78-0PH"/>
-                                        </connections>
-                                    </button>
-                                    <customView translatesAutoresizingMaskIntoConstraints="NO" id="zqt-WD-Z6f">
-                                        <rect key="frame" x="0.0" y="0.0" width="256" height="17"/>
-                                        <subviews>
-                                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Kld-15-6jb">
-                                                <rect key="frame" x="0.0" y="-4" width="15" height="23"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="height" constant="15" id="KOI-e0-0HF"/>
-                                                    <constraint firstAttribute="width" constant="15" id="WqE-B9-3o7"/>
-                                                </constraints>
-                                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="checkmark.seal.fill" catalog="system" id="S8C-CZ-8NH"/>
-                                            </imageView>
-                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="8Xs-WS-1Mz">
-                                                <rect key="frame" x="16" y="1" width="242" height="14"/>
-                                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" enabled="NO" title="This setting has been configured by a profile." usesSingleLineMode="YES" id="4Yg-iq-7FO">
-                                                    <font key="font" metaFont="smallSystem"/>
-                                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
-                                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                                </textFieldCell>
-                                                <connections>
-                                                    <binding destination="MRN-Az-qZC" name="value" keyPath="configuredByProfileLabel" id="CGr-Hm-i5P">
-                                                        <dictionary key="options">
-                                                            <bool key="NSAllowsEditingMultipleValuesSelection" value="NO"/>
-                                                        </dictionary>
-                                                    </binding>
-                                                </connections>
-                                            </textField>
-                                        </subviews>
-                                        <constraints>
-                                            <constraint firstItem="Kld-15-6jb" firstAttribute="leading" secondItem="zqt-WD-Z6f" secondAttribute="leading" id="7vN-Ll-l4I"/>
-                                            <constraint firstAttribute="bottom" secondItem="Kld-15-6jb" secondAttribute="bottom" id="8rF-DK-L8a"/>
-                                            <constraint firstItem="8Xs-WS-1Mz" firstAttribute="leading" secondItem="Kld-15-6jb" secondAttribute="trailing" constant="3" id="8ze-ii-fKq"/>
-                                            <constraint firstAttribute="trailing" secondItem="8Xs-WS-1Mz" secondAttribute="trailing" id="GJn-Z4-qXX"/>
-                                            <constraint firstItem="8Xs-WS-1Mz" firstAttribute="centerY" secondItem="Kld-15-6jb" secondAttribute="centerY" id="k4Z-19-rMk"/>
-                                            <constraint firstItem="Kld-15-6jb" firstAttribute="top" secondItem="zqt-WD-Z6f" secondAttribute="top" constant="2" id="pTm-08-Xml"/>
-                                        </constraints>
-                                        <connections>
-                                            <binding destination="MRN-Az-qZC" name="hidden" keyPath="renewalIsForced" id="q7I-AH-cki">
-                                                <dictionary key="options">
-                                                    <string key="NSValueTransformerName">NSNegateBoolean</string>
-                                                </dictionary>
-                                            </binding>
-                                        </connections>
-                                    </customView>
-                                </subviews>
-                                <visibilityPriorities>
-                                    <integer value="1000"/>
-                                    <integer value="1000"/>
-                                </visibilityPriorities>
-                                <customSpacing>
-                                    <real value="3.4028234663852886e+38"/>
-                                    <real value="3.4028234663852886e+38"/>
-                                </customSpacing>
-                            </stackView>
                             <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" textCompletion="NO" translatesAutoresizingMaskIntoConstraints="NO" id="gBa-Qp-cFj">
                                 <rect key="frame" x="23" y="127" width="434" height="56"/>
                                 <textFieldCell key="cell" controlSize="small" allowsUndo="NO" id="Hqj-Uh-Ag3">
@@ -901,19 +944,16 @@
                         </subviews>
                         <constraints>
                             <constraint firstAttribute="trailing" secondItem="vEF-Qw-muW" secondAttribute="trailing" constant="25" id="1dy-35-w6f"/>
-                            <constraint firstItem="pHu-Hk-UNY" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="7Hd-LT-q0a"/>
+                            <constraint firstItem="RbV-fU-i73" firstAttribute="top" secondItem="O7T-OX-Z1b" secondAttribute="top" constant="25" id="6Ht-Hg-yfU"/>
                             <constraint firstItem="vEF-Qw-muW" firstAttribute="top" secondItem="MQF-rL-q3r" secondAttribute="bottom" constant="20" id="App-cJ-ngM"/>
-                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="L5j-k5-xyY" secondAttribute="trailing" constant="25" id="EUZ-HB-fat"/>
-                            <constraint firstItem="L5j-k5-xyY" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="Eh2-uz-jGI"/>
+                            <constraint firstItem="RbV-fU-i73" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="CCz-PO-Kt2"/>
                             <constraint firstItem="Mti-Wd-9Cx" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="FkX-Cg-F7r"/>
                             <constraint firstAttribute="trailing" secondItem="gBa-Qp-cFj" secondAttribute="trailing" constant="25" id="IC7-VM-Psy"/>
                             <constraint firstItem="ape-TO-h4r" firstAttribute="top" secondItem="s4h-H2-k32" secondAttribute="bottom" constant="20" id="J2z-Si-zrI"/>
                             <constraint firstAttribute="trailing" secondItem="MQF-rL-q3r" secondAttribute="trailing" constant="25" id="Jlt-wz-ckk"/>
-                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="4U7-SR-KQ0" secondAttribute="trailing" constant="25" id="KhF-eL-Qkx"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="s4h-H2-k32" secondAttribute="trailing" constant="25" id="M5U-AT-cha"/>
-                            <constraint firstItem="MQF-rL-q3r" firstAttribute="top" secondItem="4U7-SR-KQ0" secondAttribute="bottom" constant="20" id="REg-Ku-8Ph"/>
-                            <constraint firstItem="4U7-SR-KQ0" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="T5b-il-Jde"/>
-                            <constraint firstItem="L5j-k5-xyY" firstAttribute="top" secondItem="pHu-Hk-UNY" secondAttribute="bottom" constant="20" id="cHx-1c-5se"/>
+                            <constraint firstAttribute="trailing" secondItem="RbV-fU-i73" secondAttribute="trailing" constant="25" id="PYz-K0-cJ2"/>
+                            <constraint firstItem="MQF-rL-q3r" firstAttribute="top" secondItem="RbV-fU-i73" secondAttribute="bottom" constant="20" id="aOc-kO-4yR"/>
                             <constraint firstItem="ape-TO-h4r" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="cLW-GP-gcS"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Mti-Wd-9Cx" secondAttribute="trailing" constant="25" id="dei-1v-xAE"/>
                             <constraint firstItem="s4h-H2-k32" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="eRa-08-P7D"/>
@@ -924,18 +964,16 @@
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="Mb5-uW-FvG" secondAttribute="trailing" constant="25" id="k0n-vd-PZC"/>
                             <constraint firstItem="gBa-Qp-cFj" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="lMZ-cS-fGE"/>
                             <constraint firstItem="Mti-Wd-9Cx" firstAttribute="top" secondItem="Mb5-uW-FvG" secondAttribute="bottom" constant="8" id="nSE-wv-dyS"/>
-                            <constraint firstItem="4U7-SR-KQ0" firstAttribute="top" secondItem="L5j-k5-xyY" secondAttribute="bottom" constant="8" id="nyp-qS-3ii"/>
-                            <constraint firstAttribute="trailing" secondItem="pHu-Hk-UNY" secondAttribute="trailing" constant="25" id="smW-V8-H9U"/>
                             <constraint firstItem="s4h-H2-k32" firstAttribute="top" secondItem="vEF-Qw-muW" secondAttribute="bottom" constant="20" id="wWk-Cy-kpt"/>
                             <constraint firstItem="Mb5-uW-FvG" firstAttribute="top" secondItem="gBa-Qp-cFj" secondAttribute="bottom" constant="20" id="wbM-M6-lMT"/>
                             <constraint firstItem="Mb5-uW-FvG" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="xzF-IH-Rgx"/>
                             <constraint firstItem="MQF-rL-q3r" firstAttribute="leading" secondItem="O7T-OX-Z1b" secondAttribute="leading" constant="25" id="yMQ-HQ-96A"/>
-                            <constraint firstItem="pHu-Hk-UNY" firstAttribute="top" secondItem="O7T-OX-Z1b" secondAttribute="top" constant="20" id="zGz-LK-5OR"/>
                         </constraints>
                     </view>
                     <connections>
                         <outlet property="actionAfterGrantOnlyButton" destination="cdS-S3-T0Z" id="FCv-YN-myU"/>
                         <outlet property="autoRemoveMenu" destination="zB9-k9-dmr" id="4cJ-ji-oXT"/>
+                        <outlet property="budgetText" destination="sm2-vz-6ZX" id="MgZ-ZD-nSK"/>
                         <outlet property="postExecutableMenu" destination="Znj-za-4ix" id="zok-6r-nPo"/>
                         <outlet property="privilegeRenewalButton" destination="16a-2r-1HU" id="shE-V2-Xuv"/>
                         <outlet property="removeAtLoginButton" destination="bfO-64-gHc" id="7uw-mU-OIc"/>

@@ -139,5 +139,59 @@
  */
 - (BOOL)isExcludedFromAutomaticRevocation;
 
+/*!
+ @method        policyAccepted
+ @abstract      Get whether the user accepted the usage policy.
+ @discussion    Returns YES if the user has accepted the policy or if no policy exists, otherwise returns NO.
+ */
+- (BOOL)policyAccepted;
+
+/*!
+ @method        setPolicyAccepted:
+ @abstract      Set whether the user accepted the usage policy.
+ @param         accepted A boolean indicating if the user accepted the policy (YES) or not (NO).
+ */
+- (void)setPolicyAccepted:(BOOL)accepted;
+
+/*!
+ @method        hasExpiredAdminBudget
+ @abstract      Get whether the user's daily admin budget has expired.
+ @discussion    Returns YES if the admin budget has expired, otherwise returns NO.
+ */
+- (BOOL)hasExpiredAdminBudget;
+
+/*!
+ @method        setExpiredAdminBudget:
+ @abstract      Set whether the user's daily admin budget has expired.
+ @param         isExpired A boolean indicating if the admin budget has expired (YES) or not (NO).
+ */
+- (void)setExpiredAdminBudget:(BOOL)isExpired;
+
+/*!
+ @method        remainingAdminBudgetWithReply:
+ @abstract      Get the number of minutes the user has left in their daily admin budget.
+ @param         reply The reply block to call when the request is complete.
+ @discussion    Returns the number of minutes remaining in the budget or -1, if admin budget has not been enabled.
+*/
+- (void)remainingAdminBudgetWithReply:(void (^)(NSInteger remainingBudget, BOOL success))reply;
+
+/*!
+ @method        requiredProcessIsRunning
+ @abstract      Get whether at least one required process is running.
+ @discussion    Returns YES if at least one of the processes returned by @c requiredProcessPaths is running, or if no required processes
+                are configured. Otherwise, returns NO.
+ */
+- (BOOL)requiredProcessIsRunning;
+
+/*!
+ @method        requiredProcessIsRunningWithReply:
+ @abstract      Get whether at least one required process is running.
+ @param         reply The reply block to call when the request is complete.
+ @discussion    Returns YES if at least one of the processes returned by @c requiredProcessPaths is running, or if no required processes
+                are configured. Otherwise, returns NO. This method is intended for use in sandboxed environments, where @c requiredProcessIsRunning
+                doesn't work.
+*/
+- (void)requiredProcessIsRunningWithReply:(void (^)(BOOL isRunning, BOOL success))reply;
+
 @end
 
