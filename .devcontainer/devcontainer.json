@@ -1,0 +1,13 @@
+{
+  "name": "macOS Enterprise Privileges",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "postCreateCommand": "bash .devcontainer/check-os.sh",
+  "postStartCommand": "bash .devcontainer/check-os.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
